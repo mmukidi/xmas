@@ -49,8 +49,8 @@ export const EVENT_CONFIG: EventConfig = {
   greetingHeading: "Gathering Together With Family & Friends",
   partyHighlight: "Kids & Family Games • Veg & Non-Veg Food • Wine & Drinks • Dance Music",
   bibleVerse: {
-    text: "“Behold, I bring you good tidings of great joy, which shall be to all people… Glory to God in the highest, and on earth peace, goodwill toward men.”",
-    reference: "Luke 2:10, 14",
+    text: "“Dear friends, let us love one another, for love comes from God.”",
+    reference: "1 John 4:7",
   },
   greetingParagraphs: [
     "Christmas is all about gathering together with the family and friends who fill our lives with warmth, laughter, and love. Come join us at our home on Christmas Day for a joyful afternoon and evening of celebration together!",

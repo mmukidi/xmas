@@ -54,6 +54,11 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
+          href={assetPath("/images/barn-door.webp")}
+        />
+        <link
+          rel="preload"
+          as="image"
           href={assetPath("/images/manu-minu.jpg")}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

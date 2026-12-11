@@ -150,7 +150,7 @@ export function PinnedTheaterStage({
   jumpToRsvpSignal,
 }: PinnedTheaterStageProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const celebratedOpenRef = useRef(false);
+  const doorMusicStartedRef = useRef(false);
   const rawProgress = useMotionValue(0);
   const progress = useSpring(rawProgress, {
     stiffness: 200,
@@ -188,12 +188,13 @@ export function PinnedTheaterStage({
         // Ignore unsupported vibration
       }
     }
+    doorMusicStartedRef.current = true;
     onStartMusic();
-    onYesCelebrate();
     jumpToProgress(0.25);
   };
 
   const handleSkipDoors = () => {
+    doorMusicStartedRef.current = true;
     onStartMusic();
     jumpToProgress(0.25);
   };
@@ -213,10 +214,10 @@ export function PinnedTheaterStage({
       const next = Math.min(1, Math.max(0, -rect.top / scrollable));
       rawProgress.set(next);
 
-      if (next > 0.06 && !celebratedOpenRef.current) {
-        celebratedOpenRef.current = true;
+      // Start soft background music as soon as the doors start opening via scroll
+      if (next > 0.04 && !doorMusicStartedRef.current) {
+        doorMusicStartedRef.current = true;
         onStartMusic();
-        onYesCelebrate();
       }
 
       if (next < 0.15) setActiveScene(0);
@@ -233,7 +234,7 @@ export function PinnedTheaterStage({
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [rawProgress, onStartMusic, onYesCelebrate]);
+  }, [rawProgress, onStartMusic]);
 
   // --- FULL-BLEED BACKGROUND CROSSFADES (ZERO AI PEOPLE!) ---
   // Layer 0A: Manu & Minu bright full-bleed hero on Scene 1 and glowing warmly on Scene 4 (RSVP)
@@ -269,26 +270,26 @@ export function PinnedTheaterStage({
   const knockerRotate = useTransform(progress, [0, 0.11], [0, 90]);
   const lightBeamOpacity = useTransform(progress, [0, 0.08, 0.18], [0.45, 1, 0]);
 
-  // --- SCENE 1: FULL-BLEED MANU & MINU WELCOME HERO ---
-  const s1Opacity = useTransform(progress, [0.14, 0.22, 0.34, 0.4], [0, 1, 1, 0]);
-  const s1Y = useTransform(progress, [0.14, 0.22, 0.34, 0.4], [38, 0, 0, -44]);
-  const s1Scale = useTransform(progress, [0.14, 0.22, 0.34, 0.4], [0.95, 1, 1, 0.94]);
+  // --- SCENE 1: FULL-BLEED MANU & MINU WELCOME HERO (Smooth Transparent Depth Glide) ---
+  const s1Opacity = useTransform(progress, [0.14, 0.22, 0.34, 0.41], [0, 1, 1, 0]);
+  const s1Y = useTransform(progress, [0.14, 0.22, 0.34, 0.41], [32, 0, 0, -34]);
+  const s1Scale = useTransform(progress, [0.14, 0.22, 0.34, 0.41], [0.94, 1, 1, 1.03]);
 
-  // --- SCENE 2: HIGH-CONTRAST INVITE MESSAGE, BIBLE VERSE & MINI FOOD/DRINK ICONS ---
+  // --- SCENE 2: TRANSPARENT HIGH-CONTRAST INVITE MESSAGE & BIBLE VERSE ---
   const s2Opacity = useTransform(progress, [0.37, 0.45, 0.58, 0.65], [0, 1, 1, 0]);
-  const s2RotateX = useTransform(progress, [0.37, 0.46, 0.58, 0.65], [14, 0, 0, -10]);
-  const s2Scale = useTransform(progress, [0.37, 0.46, 0.58, 0.65], [0.92, 1, 1, 0.94]);
-  const s2Y = useTransform(progress, [0.37, 0.46, 0.58, 0.65], [44, 0, 0, -40]);
+  const s2RotateX = useTransform(progress, [0.37, 0.46, 0.58, 0.65], [10, 0, 0, -8]);
+  const s2Scale = useTransform(progress, [0.37, 0.46, 0.58, 0.65], [0.93, 1, 1, 1.03]);
+  const s2Y = useTransform(progress, [0.37, 0.46, 0.58, 0.65], [38, 0, 0, -34]);
 
-  // --- SCENE 3: HIGH-CONTRAST TIMETABLE, FOOD/WINE GALLERY & DRESS CODE ---
+  // --- SCENE 3: TRANSPARENT HIGH-CONTRAST TIMETABLE, FOOD/WINE GALLERY & DRESS CODE ---
   const s3Opacity = useTransform(progress, [0.62, 0.7, 0.8, 0.86], [0, 1, 1, 0]);
-  const s3Y = useTransform(progress, [0.62, 0.7, 0.8, 0.86], [48, 0, 0, -40]);
-  const s3Scale = useTransform(progress, [0.62, 0.7, 0.8, 0.86], [0.94, 1, 1, 0.95]);
+  const s3Y = useTransform(progress, [0.62, 0.7, 0.8, 0.86], [40, 0, 0, -34]);
+  const s3Scale = useTransform(progress, [0.62, 0.7, 0.8, 0.86], [0.94, 1, 1, 1.03]);
   const timelineFill = useTransform(progress, [0.66, 0.82], [0, 1]);
 
   // --- SCENE 4: FINAL PINNED VIP RSVP SCENE (PAGE STOPS HERE!) ---
   const s4Opacity = useTransform(progress, [0.83, 0.9, 1], [0, 1, 1]);
-  const s4Y = useTransform(progress, [0.83, 0.91, 1], [44, 0, 0]);
+  const s4Y = useTransform(progress, [0.83, 0.91, 1], [38, 0, 0]);
   const s4Scale = useTransform(progress, [0.83, 0.91, 1], [0.95, 1, 1]);
 
   return (
@@ -472,8 +473,8 @@ export function PinnedTheaterStage({
             className="max-h-full w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[30px]"
           >
             <TiltCard>
-              {/* High-contrast frosted glass panel over Bethlehem Home so every word is effortless to read */}
-              <div className="relative overflow-hidden rounded-[28px] border border-[#f3d78e]/50 bg-[#17050a]/82 px-5 py-5 text-white shadow-[0_28px_75px_rgba(0,0,0,0.82)] backdrop-blur-2xl backdrop-saturate-150 sm:rounded-[32px] sm:px-9 sm:py-7">
+              {/* Transparent optical frosted glass over Bethlehem Home with crisp high-contrast text */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/28 bg-[#17050a]/66 px-5 py-5 text-white shadow-[0_28px_75px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-2xl backdrop-saturate-180 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] sm:rounded-[32px] sm:px-9 sm:py-7">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-2.5 rounded-[22px] border border-[#f3d78e]/28 sm:inset-3.5 sm:rounded-[25px]"
@@ -625,8 +626,8 @@ export function PinnedTheaterStage({
               </h2>
             </div>
 
-            {/* High-Contrast Translucent Deep Pine Glass Panel */}
-            <div className="relative rounded-[28px] border border-[#f3d78e]/50 bg-[#061f13]/84 p-4 text-white shadow-[0_28px_75px_rgba(0,0,0,0.85)] backdrop-blur-2xl backdrop-saturate-150 sm:rounded-[32px] sm:p-6">
+            {/* Transparent High-Contrast Optical Deep Pine Glass Panel */}
+            <div className="relative rounded-[28px] border border-white/28 bg-[#061f13]/68 p-4 text-white shadow-[0_28px_75px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-2xl backdrop-saturate-180 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] sm:rounded-[32px] sm:p-6">
               {/* Zero-People Luxury Visual Strip (Candlelit Dinner, Wine & Drinks, Christmas Home) */}
               <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
                 {ZERO_PEOPLE_GALLERY.map((photo) => (

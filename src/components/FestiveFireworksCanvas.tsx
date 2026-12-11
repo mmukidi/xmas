@@ -50,8 +50,8 @@ export function FestiveFireworksCanvas({
 
   useEffect(() => {
     if (burstTrigger > 0) {
-      // Big 9-rocket grand finale explosion!
-      salvoQueueRef.current += 9;
+      // Joyful 7-rocket grand celebration salvo ONLY when RSVP YES is submitted
+      salvoQueueRef.current += 7;
     }
   }, [burstTrigger]);
 
@@ -87,26 +87,26 @@ export function FestiveFireworksCanvas({
 
     const launchRocket = (preferredX?: number, mega = false) => {
       const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
-      // Ambient rockets frame the left/right edges & high sky so Manu & Minu's faces stay clear;
-      // mega celebration rockets burst gloriously across the entire sky!
+      // Subtle ambient fireworks strictly hug the far left & right side edges so center faces & text stay crystal clear;
+      // mega celebration fireworks only fire on YES RSVP!
       const sideX = isMobile
         ? Math.random() < 0.5
-          ? width * (0.05 + Math.random() * 0.09)
-          : width * (0.86 + Math.random() * 0.09)
+          ? width * (0.04 + Math.random() * 0.08)
+          : width * (0.88 + Math.random() * 0.08)
         : Math.random() < 0.5
-          ? width * (0.08 + Math.random() * 0.18)
-          : width * (0.74 + Math.random() * 0.18);
+          ? width * (0.05 + Math.random() * 0.11)
+          : width * (0.84 + Math.random() * 0.11);
       const startX =
         preferredX ??
-        (mega ? width * (0.14 + Math.random() * 0.72) : sideX);
-      const targetY = height * (mega ? 0.14 + Math.random() * 0.32 : isMobile ? 0.06 + Math.random() * 0.1 : 0.09 + Math.random() * 0.18);
+        (mega ? width * (0.16 + Math.random() * 0.68) : sideX);
+      const targetY = height * (mega ? 0.14 + Math.random() * 0.3 : 0.1 + Math.random() * 0.16);
       const travelY = height * 0.94 - targetY;
-      const speedY = -(Math.sqrt(travelY * 0.15) + (mega ? 3.0 : 2.3));
+      const speedY = -(Math.sqrt(travelY * 0.15) + (mega ? 2.9 : 2.1));
 
       rockets.push({
         x: startX,
         y: height * 0.96,
-        vx: (Math.random() - 0.5) * 1.6,
+        vx: (Math.random() - 0.5) * (mega ? 1.5 : 0.6),
         vy: speedY,
         targetY,
         color: palette[0],
@@ -117,8 +117,9 @@ export function FestiveFireworksCanvas({
 
     const explode = (x: number, y: number, mega: boolean) => {
       const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
-      const baseCount = isMobile ? 36 : 56;
-      const count = mega ? Math.floor(baseCount * 1.55) : baseCount;
+      // Subtle, tasteful side sparks for ambient; full celebration burst only on mega (YES RSVP)
+      const baseCount = isMobile ? 16 : 22;
+      const count = mega ? Math.floor((isMobile ? 34 : 50) * 1.35) : baseCount;
       const isRing = Math.random() < 0.35;
 
       for (let i = 0; i < count; i++) {
@@ -126,8 +127,8 @@ export function FestiveFireworksCanvas({
           ? (Math.PI * 2 * i) / count
           : Math.random() * Math.PI * 2;
         const speed = isRing
-          ? (mega ? 3.5 : 2.6) + Math.random() * 1.1
-          : 1.2 + Math.random() * (mega ? 5.2 : 3.8);
+          ? (mega ? 3.2 : 1.7) + Math.random() * 0.7
+          : (mega ? 1.2 : 0.8) + Math.random() * (mega ? 4.8 : 2.1);
         const color = palette[Math.floor(Math.random() * palette.length)];
 
         sparks.push({
@@ -138,29 +139,26 @@ export function FestiveFireworksCanvas({
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           color,
-          alpha: 1,
-          decay: 0.01 + Math.random() * 0.012,
-          size: (mega ? 1.7 : 1.3) + Math.random() * 1.8,
+          alpha: mega ? 0.96 : 0.62,
+          decay: mega ? 0.011 + Math.random() * 0.01 : 0.014 + Math.random() * 0.01,
+          size: (mega ? 1.7 : 1.1) + Math.random() * (mega ? 1.6 : 1.0),
           twinkle: Math.random() < 0.5,
         });
       }
     };
 
-    // Joyful opening fireworks burst
-    launchRocket(width * 0.22, false);
-    window.setTimeout(() => launchRocket(width * 0.78, false), 450);
-
     const tick = (now: number) => {
       ctx.clearRect(0, 0, width, height);
 
-      if (salvoQueueRef.current > 0 && now - lastSalvoStep > 160) {
+      if (salvoQueueRef.current > 0 && now - lastSalvoStep > 190) {
         salvoQueueRef.current -= 1;
         lastSalvoStep = now;
         launchRocket(width * (0.14 + Math.random() * 0.72), true);
       }
 
-      const interval = isMobile ? 2700 : 2100;
-      if (now - lastAutoLaunch > interval && rockets.length < 4) {
+      // Gentle, subtle side firework cadence (every 4.4s desktop / 5.4s mobile, max 2 active)
+      const interval = isMobile ? 5400 : 4400;
+      if (now - lastAutoLaunch > interval && rockets.length < 2) {
         lastAutoLaunch = now;
         launchRocket(undefined, false);
       }

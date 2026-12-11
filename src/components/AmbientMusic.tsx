@@ -21,10 +21,10 @@ interface AmbientMusicProps {
   onAutoplayBlockedChange?: (blocked: boolean) => void;
 }
 
-// Low, gentle ambient level (~3/10 volume)
+// Soft, gentle background level (~3/10 volume)
 const TARGET_VOLUME = 0.3;
 const FADE_START_VOLUME = 0.03;
-const FADE_DURATION_MS = 650;
+const FADE_DURATION_MS = 700;
 const FADE_STEP_MS = 40;
 
 export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
@@ -32,6 +32,7 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const fadeTimerRef = useRef<number | null>(null);
     const userMutedRef = useRef(false);
+    const doorOpenedRef = useRef(false);
     const iosGainRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(
       null
     );
@@ -45,15 +46,14 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
 
     const ensureVolumeControl = useCallback(
       (audio: HTMLAudioElement, allowIosGainGraph: boolean) => {
-        // First try native HTMLMediaElement volume
         try {
           audio.volume = TARGET_VOLUME;
         } catch {
           // ignore
         }
 
-        // On iOS Safari, audio.volume is read-only and stays at 1.0.
-        // Route through a Web Audio GainNode on user gesture so iPhone also plays at 3/10 volume.
+        // On iOS Safari, audio.volume is read-only (stays 1.0). Route through a Web Audio GainNode
+        // on user gesture so iPhones also play softly at 3/10 volume.
         const nativeVolumeWorks =
           Math.abs(audio.volume - TARGET_VOLUME) <= 0.05;
 
@@ -91,7 +91,7 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
               );
             }
           } catch {
-            // Fall back cleanly to native audio playback
+            // Fall back cleanly to native playback
           }
           return false;
         }
@@ -152,7 +152,7 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
             .catch(() => {
               clearFade();
               onPlayingChange(false);
-              if (!userMutedRef.current) {
+              if (doorOpenedRef.current && !userMutedRef.current) {
                 onAutoplayBlockedChange?.(true);
               }
             });
@@ -172,10 +172,13 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
 
     const play = useCallback(() => {
       userMutedRef.current = false;
+      doorOpenedRef.current = true;
       attemptPlay(true);
     }, [attemptPlay]);
 
+    // Triggered ONLY when the guest clicks Open Door / Skip Intro OR scrolls the doors open
     const startIfNotMuted = useCallback(() => {
+      doorOpenedRef.current = true;
       if (userMutedRef.current) return;
       const audio = audioRef.current;
       if (audio && audio.paused) {
@@ -214,66 +217,31 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
       [pause, play, startIfNotMuted, toggle]
     );
 
-    // Default ON: attempt autoplay immediately on mount, and if browser blocks it,
-    // automatically unlock at 3/10 volume on the guest's very first tap/interaction.
+    // Stay SILENT on initial page load! Only if the user already scrolled the doors open
+    // and the browser blocked scroll-triggered play(), unlock cleanly on their next tap.
     useEffect(() => {
-      attemptPlay(false);
-
-      const handleFirstInteraction = (event: Event) => {
-        if (userMutedRef.current) {
-          removeListeners();
-          return;
-        }
+      const handlePostDoorTap = (event: Event) => {
+        if (!doorOpenedRef.current || userMutedRef.current) return;
         const target = event.target as HTMLElement | null;
-        if (target?.closest?.("[data-music-toggle='true']")) {
-          // Let the Mute/Unmute button's own onClick handle it cleanly
-          removeListeners();
-          return;
-        }
+        if (target?.closest?.("[data-music-toggle='true']")) return;
         const audio = audioRef.current;
         if (audio && audio.paused) {
           attemptPlay(true);
         }
-        // Only remove listeners once playback is no longer paused (wheel/scroll may be
-        // ignored by strict mobile browsers until a tap, so keep listeners armed if still paused)
-        window.setTimeout(() => {
-          if (audioRef.current && !audioRef.current.paused) {
-            removeListeners();
-          }
-        }, 250);
       };
 
-      const removeListeners = () => {
-        window.removeEventListener("pointerdown", handleFirstInteraction, true);
-        window.removeEventListener("touchstart", handleFirstInteraction, true);
-        window.removeEventListener("click", handleFirstInteraction, true);
-        window.removeEventListener("wheel", handleFirstInteraction, true);
-        window.removeEventListener("keydown", handleFirstInteraction, true);
-      };
-
-      window.addEventListener("pointerdown", handleFirstInteraction, {
+      window.addEventListener("pointerdown", handlePostDoorTap, {
         capture: true,
         passive: true,
       });
-      window.addEventListener("touchstart", handleFirstInteraction, {
-        capture: true,
-        passive: true,
-      });
-      window.addEventListener("click", handleFirstInteraction, {
-        capture: true,
-        passive: true,
-      });
-      window.addEventListener("wheel", handleFirstInteraction, {
-        capture: true,
-        passive: true,
-      });
-      window.addEventListener("keydown", handleFirstInteraction, {
+      window.addEventListener("touchstart", handlePostDoorTap, {
         capture: true,
         passive: true,
       });
 
       return () => {
-        removeListeners();
+        window.removeEventListener("pointerdown", handlePostDoorTap, true);
+        window.removeEventListener("touchstart", handlePostDoorTap, true);
         clearFade();
         if (iosGainRef.current) {
           iosGainRef.current.ctx.close().catch(() => {});
