@@ -40,13 +40,13 @@ export interface EventConfig {
 
 export const EVENT_CONFIG: EventConfig = {
   title: "Christmas at Manu & Minu's",
-  subtitle: "Kids Games, Family Games, Feast & Warm Holiday Joy",
+  subtitle: "Games, Festive Dinner, Wine & Drinks & Holiday Cheer",
   hosts: "Manu & Minu",
   greetingHeading: "Open Gifts at Home, Then Celebrate With Us at 3!",
-  partyHighlight: "Kids Games • Family Games • Veg & Non-Veg Feast • Music",
+  partyHighlight: "Kids & Family Games • Veg & Non-Veg Dinner • Wine & Drinks • Music",
   greetingParagraphs: [
     "Open gifts at home in the morning, then come celebrate Christmas Day with us starting at 3:00 PM! Under the light of the Christmas Star, we open our doors and our hearts to share the warmth, peace, and joy of Christmas with the people we treasure most.",
-    "We'll kick off the afternoon with joyful kids' games and lively family games for everyone, gather around a delicious Veg & Non-Veg holiday feast, and celebrate with music, warmth, and laughter until 11:00 PM.",
+    "We'll kick off the afternoon with joyful kids' games and lively family games for everyone, raise a glass with holiday wine, cocktails & warm drinks, gather around a delicious Veg & Non-Veg Christmas feast, and celebrate with music until 11:00 PM.",
   ],
   closingLine: "With love, blessings & Christmas joy,",
   dateIso: "2026-12-25T15:00:00-05:00",
@@ -67,7 +67,10 @@ export const EVENT_CONFIG: EventConfig = {
   },
   practicalDetails: [
     { label: "RSVP By", value: "Sunday, Dec 20, 2026" },
-    { label: "Dress Code", value: "Festive Christmas Cozy & Holiday Colors" },
+    {
+      label: "Dress Code",
+      value: "Festive Red or Emerald Green — cozy sweaters, holiday dresses & warm Christmas colors",
+    },
     { label: "Setting", value: "Cozy Indoors (warm living & dining spaces)" },
     { label: "Parking", value: "Free driveway & street parking on Corapeake Way" },
     { label: "Kids Games", value: "All ages welcome (toddlers through teens)" },
@@ -97,10 +100,10 @@ export const EVENT_CONFIG: EventConfig = {
     },
     {
       time: "6:30 PM",
-      badge: "Feast",
-      title: "Christmas Dinner (Veg & Non-Veg)",
+      badge: "Feast & Drinks",
+      title: "Christmas Dinner, Wine & Holiday Drinks",
       description:
-        "A generous festive spread with delicious vegetarian & non-vegetarian mains and holiday desserts.",
+        "A generous Veg & Non-Veg holiday spread paired with festive wine, cocktails, sparkling cider & desserts.",
     },
     {
       time: "8:30 PM",

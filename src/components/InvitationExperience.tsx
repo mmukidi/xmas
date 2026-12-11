@@ -70,8 +70,8 @@ export function InvitationExperience() {
         onAutoplayBlockedChange={setAutoplayBlocked}
       />
 
-      {/* Top Header Bar */}
-      <header className="fixed top-0 right-0 left-0 z-40 border-b border-[#f3d78e]/25 bg-gradient-to-r from-[#4b0815]/94 via-[#5c0a19]/92 to-[#0e3825]/94 backdrop-blur-xl">
+      {/* Top Header Bar — Apple Liquid Glass */}
+      <header className="fixed top-0 right-0 left-0 z-40 border-b border-white/18 bg-gradient-to-r from-[#3a0610]/62 via-[#490814]/56 to-[#0b3120]/62 backdrop-blur-2xl backdrop-saturate-180">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6 sm:py-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="truncate font-serif-display text-base font-bold tracking-wide text-[#fff2cc] sm:text-lg">
@@ -169,7 +169,7 @@ export function InvitationExperience() {
           href={EVENT_CONFIG.venue.googleMapsUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#f3d78e]/55 bg-[#2a040b]/92 px-3.5 py-1 text-xs font-bold text-[#fff2cc] shadow-lg backdrop-blur-md"
+          className="apple-glass-pill inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-bold text-[#fff2cc]"
         >
           <MapPin className="h-3.5 w-3.5 text-[#f3d78e]" />
           {EVENT_CONFIG.shortDatePill}

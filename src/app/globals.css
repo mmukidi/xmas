@@ -51,62 +51,92 @@ body {
   perspective: 1200px;
 }
 
-/* Warm Ivory Letterpress Card framed in Red, Green & Gold */
+/* Apple VisionOS / iOS Liquid Glass — Crystal-Clear Translucent Surfaces */
+.apple-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(28, 8, 14, 0.44) 55%,
+    rgba(10, 34, 23, 0.46) 100%
+  );
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  box-shadow:
+    0 28px 70px -16px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(255, 245, 224, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(243, 215, 142, 0.16);
+}
+
+.apple-glass-red {
+  background: linear-gradient(
+    155deg,
+    rgba(128, 16, 36, 0.5) 0%,
+    rgba(46, 6, 14, 0.58) 55%,
+    rgba(12, 46, 31, 0.56) 100%
+  );
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  box-shadow:
+    0 28px 72px -16px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 242, 204, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(243, 215, 142, 0.18);
+}
+
+.apple-glass-green {
+  background: linear-gradient(
+    155deg,
+    rgba(16, 68, 44, 0.52) 0%,
+    rgba(7, 32, 21, 0.62) 100%
+  );
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  box-shadow:
+    0 28px 72px -16px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(243, 215, 142, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(243, 215, 142, 0.15);
+}
+
+.apple-glass-pill {
+  background: rgba(24, 6, 11, 0.44);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 245, 224, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Warm Ivory Letterpress Card framed in Red, Green & Gold (kept for RSVP contrast) */
 .paper-card {
   background:
-    radial-gradient(circle at 18% 0%, rgba(243, 215, 142, 0.2), transparent 46%),
+    radial-gradient(circle at 18% 0%, rgba(243, 215, 142, 0.22), transparent 46%),
     radial-gradient(circle at 88% 100%, rgba(19, 74, 49, 0.08), transparent 44%),
-    linear-gradient(180deg, #fffdf9 0%, #faf1e4 60%, #f5e8d4 100%);
+    linear-gradient(180deg, rgba(255, 253, 249, 0.94) 0%, rgba(250, 241, 228, 0.93) 60%, rgba(245, 232, 212, 0.94) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
   box-shadow:
-    0 32px 90px -18px rgba(18, 2, 5, 0.88),
-    0 0 0 1.5px rgba(243, 215, 142, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
-}
-
-/* 60% Red Glass Panel */
-.glass-red {
-  background: linear-gradient(
-    160deg,
-    rgba(116, 14, 32, 0.84) 0%,
-    rgba(56, 6, 16, 0.92) 100%
-  );
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow:
-    0 24px 64px -16px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(243, 215, 142, 0.42),
-    inset 0 1px 0 rgba(255, 242, 204, 0.2);
-}
-
-/* 30% Rich Pine Green Glass Panel */
-.glass-green {
-  background: linear-gradient(
-    160deg,
-    rgba(18, 72, 47, 0.86) 0%,
-    rgba(9, 40, 26, 0.94) 100%
-  );
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow:
-    0 24px 64px -16px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(243, 215, 142, 0.42),
-    inset 0 1px 0 rgba(255, 242, 204, 0.18);
+    0 32px 90px -18px rgba(18, 2, 5, 0.82),
+    0 0 0 1.5px rgba(243, 215, 142, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
 }
 
 /* Festive Red & Green Liquid Glass Bottom Dock */
 .liquid-dock {
   background: linear-gradient(
     135deg,
-    rgba(105, 13, 29, 0.92) 0%,
-    rgba(58, 7, 17, 0.95) 58%,
-    rgba(14, 56, 37, 0.94) 100%
+    rgba(96, 12, 27, 0.68) 0%,
+    rgba(38, 5, 12, 0.72) 58%,
+    rgba(12, 50, 33, 0.7) 100%
   );
-  backdrop-filter: blur(24px) saturate(145%);
-  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
   box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.82),
-    0 0 0 1px rgba(243, 215, 142, 0.45),
-    inset 0 1px 0 rgba(255, 244, 218, 0.24);
+    0 18px 48px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(255, 244, 218, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 .gold-shimmer {
