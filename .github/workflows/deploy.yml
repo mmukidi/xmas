@@ -53,6 +53,7 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ steps.paths.outputs.site_url }}
           NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL: ${{ vars.NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL }}
           NEXT_PUBLIC_GOOGLE_SHEETS_SECRET: ${{ vars.NEXT_PUBLIC_GOOGLE_SHEETS_SECRET }}
+          NEXT_PUBLIC_HOST_PIN: ${{ vars.NEXT_PUBLIC_HOST_PIN }}
         run: npm run build
 
       - name: Ensure .nojekyll for Next.js _next assets

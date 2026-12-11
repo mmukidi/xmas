@@ -1,59 +1,45 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BellRing, MapPin, Volume2, VolumeX } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { MapPin, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { EVENT_CONFIG, formatGuestSlugToName } from "@/config/event";
-import { assetPath } from "@/lib/assets";
-import { downloadIcsFile } from "@/lib/calendar";
 import { logInviteVisit } from "@/lib/client-rsvp";
-import { useStoryScroll } from "@/lib/useStoryScroll";
 import { AmbientMusic, type AmbientMusicHandle } from "./AmbientMusic";
-import { Countdown } from "./Countdown";
-import { Fireworks } from "./Fireworks";
-import { RsvpForm } from "./RsvpForm";
-
-const SCENES = [
-  { id: "cover", name: "Welcome", bg: "bethlehem-home.webp" },
-  { id: "hello", name: "Invitation", bg: "wine-drinks.webp" },
-  { id: "where", name: "When and where", bg: "emerald-table.webp" },
-  { id: "plan", name: "The plan", bg: "feast-dinner.webp" },
-  { id: "extras", name: "Dress code", bg: "bethlehem-home.webp" },
-] as const;
+import { FestiveFireworksCanvas } from "./FestiveFireworksCanvas";
+import { MobileConciergeDock } from "./MobileConciergeDock";
+import { PinnedTheaterStage } from "./PinnedTheaterStage";
+import { ScrollProgressThread } from "./ScrollDepthLayers";
+import { SmoothScrollProvider } from "./SmoothScrollProvider";
+import { SparkleTrailCanvas } from "./SparkleTrailCanvas";
+import { StarlightParticlesCanvas } from "./StarlightParticlesCanvas";
 
 export function InvitationExperience() {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const musicRef = useRef<AmbientMusicHandle | null>(null);
-  const celebrateTimer = useRef<number | null>(null);
-
   const [guestName, setGuestName] = useState<string | undefined>(undefined);
+  const [fireworksEnabled, setFireworksEnabled] = useState(true);
+  const [fireworksBurst, setFireworksBurst] = useState(0);
   const [musicEnabled, setMusicEnabled] = useState(false);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
-  const [celebrating, setCelebrating] = useState(false);
+  const [jumpToRsvpSignal, setJumpToRsvpSignal] = useState(0);
+  const musicRef = useRef<AmbientMusicHandle | null>(null);
 
-  const onStart = useCallback(() => musicRef.current?.startIfNotMuted(), []);
-  useStoryScroll(rootRef, onStart);
-
-  const celebrate = useCallback(() => {
-    setCelebrating(true);
-    if (celebrateTimer.current) window.clearTimeout(celebrateTimer.current);
-    celebrateTimer.current = window.setTimeout(() => setCelebrating(false), 7000);
+  const triggerCelebration = useCallback(() => {
+    setFireworksEnabled(true);
+    setFireworksBurst((n) => n + 1);
   }, []);
 
-  const toggleMusic = useCallback(() => {
+  const handleJumpToRsvp = useCallback(() => {
+    setJumpToRsvpSignal((n) => n + 1);
+  }, []);
+
+  const handleToggleMusic = useCallback(() => {
     setAutoplayBlocked(false);
     musicRef.current?.toggle();
   }, []);
 
-  const goToRsvp = useCallback(() => {
-    document.getElementById("rsvp")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
-
-  const goToScene = useCallback((i: number) => {
-    const story = rootRef.current?.querySelector<HTMLElement>("[data-story]");
-    if (!story) return;
-    const top = story.getBoundingClientRect().top + window.scrollY;
-    const span = story.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + (i / (SCENES.length - 1)) * span + 1, behavior: "smooth" });
+  const handleStartMusicOnDoor = useCallback(() => {
+    setAutoplayBlocked(false);
+    musicRef.current?.startIfNotMuted();
   }, []);
 
   useEffect(() => {
@@ -69,203 +55,148 @@ export function InvitationExperience() {
       }
     }
     logInviteVisit(formatted);
-    return () => {
-      if (celebrateTimer.current) window.clearTimeout(celebrateTimer.current);
-    };
   }, []);
 
-  const img = (name: string) => assetPath(`/images/${name}`);
-
   return (
-    <div ref={rootRef} className="relative">
+    <div className="relative min-h-screen">
+      <SmoothScrollProvider />
+      <ScrollProgressThread />
+
+      {/* Background Ambient Layers (Strictly BEHIND Manu & Minu's faces!) */}
+      <StarlightParticlesCanvas enabled={true} />
+      <FestiveFireworksCanvas
+        enabled={fireworksEnabled}
+        burstTrigger={fireworksBurst}
+      />
+      <SparkleTrailCanvas />
       <AmbientMusic
         ref={musicRef}
         onPlayingChange={setMusicEnabled}
         onAutoplayBlockedChange={setAutoplayBlocked}
       />
-      {celebrating && <Fireworks className="fw-fixed" intensity={2.6} />}
 
-      <header className="hdr">
-        <span className="hdr-brand">✦ Manu &amp; Minu</span>
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            data-music-toggle="true"
-            onClick={toggleMusic}
-            aria-label={musicEnabled ? "Mute music" : "Play music"}
-            className="icon-btn"
-          >
-            {musicEnabled ? <Volume2 className="h-6 w-6" /> : <VolumeX className="h-6 w-6" />}
-          </button>
-          <button type="button" onClick={goToRsvp} className="btn btn-gold btn-sm">
-            RSVP
-          </button>
+      {/* Top Header Bar — Apple Liquid Glass */}
+      <header className="fixed top-0 right-0 left-0 z-40 border-b border-white/18 bg-gradient-to-r from-[#3a0610]/62 via-[#490814]/56 to-[#0b3120]/62 backdrop-blur-2xl backdrop-saturate-180">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6 sm:py-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="truncate font-serif-display text-base font-bold tracking-wide text-[#fff2cc] sm:text-lg">
+              ✦ {EVENT_CONFIG.title}
+            </span>
+            {/* Desktop Always-Visible Sticky Party Details Pill */}
+            <a
+              href={EVENT_CONFIG.venue.googleMapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden items-center gap-1.5 rounded-full border border-[#f3d78e]/45 bg-[#134a31]/90 px-3 py-1 text-xs font-bold text-[#fff2cc] transition hover:bg-[#196140] lg:inline-flex"
+            >
+              <MapPin className="h-3.5 w-3.5 text-[#f3d78e]" />
+              {EVENT_CONFIG.shortDatePill}
+            </a>
+          </div>
+
+          <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={handleJumpToRsvp}
+              className="inline-flex min-h-[34px] items-center rounded-full bg-gradient-to-r from-[#c69638] via-[#fff0be] to-[#d6ad52] px-3.5 py-1 text-xs font-extrabold tracking-wider text-[#2b050b] uppercase shadow-sm transition hover:brightness-105"
+            >
+              RSVP
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFireworksEnabled((v) => !v)}
+              title={fireworksEnabled ? "Pause fireworks" : "Enable fireworks"}
+              aria-label={
+                fireworksEnabled ? "Pause fireworks" : "Enable fireworks"
+              }
+              className={`inline-flex min-h-[34px] items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
+                fireworksEnabled
+                  ? "border-[#f3d78e]/55 bg-[#7a0f22]/90 text-[#fff2cc]"
+                  : "border-white/20 bg-white/10 text-white/75"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Fireworks</span>
+            </button>
+
+            <button
+              type="button"
+              data-music-toggle="true"
+              onClick={handleToggleMusic}
+              title={
+                musicEnabled
+                  ? "Mute background music"
+                  : "Unmute background music"
+              }
+              aria-label={
+                musicEnabled
+                  ? "Mute background music"
+                  : "Unmute background music"
+              }
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition sm:px-3 ${
+                musicEnabled
+                  ? "border-[#fff2cc]/85 bg-[#134a31] text-[#fff2cc] shadow-sm"
+                  : "border-[#f3d78e]/50 bg-[#134a31]/75 text-[#fff2cc] hover:bg-[#134a31]"
+              }`}
+            >
+              {musicEnabled ? (
+                <Volume2 className="h-4 w-4 animate-pulse" />
+              ) : (
+                <VolumeX className="h-4 w-4" />
+              )}
+              <span>{musicEnabled ? "Mute" : "Unmute"}</span>
+            </button>
+
+            {/* Shown only if browser blocked initial autoplay until first tap */}
+            <AnimatePresence>
+              {autoplayBlocked && !musicEnabled && (
+                <motion.button
+                  type="button"
+                  data-music-toggle="true"
+                  onClick={handleToggleMusic}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="absolute top-[74px] right-0 z-50 whitespace-nowrap rounded-full border border-[#f3d78e] bg-[#134a31] px-3 py-1 text-xs font-bold text-[#fff2cc] shadow-xl lg:top-11"
+                >
+                  🔊 Tap anywhere for music
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
-        {autoplayBlocked && !musicEnabled && (
-          <button
-            type="button"
-            data-music-toggle="true"
-            onClick={toggleMusic}
-            className="btn btn-gold btn-sm absolute top-full right-3 mt-1"
-          >
-            🔊 Tap for music
-          </button>
-        )}
       </header>
 
-      <main>
-        <section
-          data-story
-          className="story"
-          style={{ height: `${(SCENES.length - 1) * 85 + 100}svh` }}
-          aria-label="Christmas invitation"
+      {/* Always-Visible Sticky Party Details Pill on Mobile & Tablet */}
+      <div className="fixed top-[50px] left-1/2 z-35 -translate-x-1/2 lg:hidden">
+        <a
+          href={EVENT_CONFIG.venue.googleMapsUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="apple-glass-pill inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-bold text-[#fff2cc]"
         >
-          <div className="stage">
-            {SCENES.map((s, i) => (
-              <div key={s.id} data-bg className="bg" aria-hidden="true">
-                <img src={img(s.bg)} alt="" decoding="async" fetchPriority={i === 0 ? "high" : "low"} />
-              </div>
-            ))}
-            <div className="shade" aria-hidden="true" />
-            <Fireworks intensity={1} />
+          <MapPin className="h-3.5 w-3.5 text-[#f3d78e]" />
+          {EVENT_CONFIG.shortDatePill}
+        </a>
+      </div>
 
-            {/* 1 — Cover */}
-            <div data-scene className="scene">
-              <div className="cover">
-                <p className="t-label">You&apos;re invited to</p>
-                <h1 className="t-h1">Christmas at</h1>
-                <p className="t-script t-script-xl">Manu &amp; Minu&apos;s</p>
-                <p className="t-body t-strong">Friday, Dec 25 · 3–11 PM · Apex, NC</p>
-              </div>
-            </div>
-
-            {/* 2 — Invitation */}
-            <div data-scene className="scene">
-              <div className="glass center">
-                <img
-                  className="avatar"
-                  src={img("manu-minu.webp")}
-                  alt="Manu and Minu smiling beside a decorated Christmas tree"
-                  decoding="async"
-                />
-                <p className="t-script t-script-md">
-                  {guestName ? `Dear ${guestName}` : "Dear Friends & Family"}
-                </p>
-                <h2 className="t-h2">Come celebrate Christmas with us</h2>
-                <p className="t-body">
-                  Games for the kids, a feast for everyone, and music and dancing until late.
-                </p>
-              </div>
-            </div>
-
-            {/* 3 — When & where */}
-            <div data-scene className="scene">
-              <div className="glass center">
-                <p className="t-label">When &amp; where</p>
-                <h2 className="t-h2">Friday, Dec 25</h2>
-                <p className="t-body t-strong t-gold">3:00 – 11:00 PM</p>
-                <p className="t-body">
-                  {EVENT_CONFIG.venue.addressLine1}
-                  <br />
-                  {EVENT_CONFIG.venue.addressLine2}
-                </p>
-                <Countdown />
-                <div className="btn-row two">
-                  <a className="btn btn-gold" href={EVENT_CONFIG.venue.googleMapsUrl} target="_blank" rel="noreferrer">
-                    <MapPin className="h-5 w-5" /> Directions
-                  </a>
-                  <button type="button" className="btn btn-glass" onClick={downloadIcsFile}>
-                    <BellRing className="h-5 w-5" /> Add reminder
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* 4 — The plan */}
-            <div data-scene className="scene">
-              <div className="glass">
-                <p className="t-label center">The plan</p>
-                <h2 className="t-h2 center">Four hours of festive fun</h2>
-                <ol className="plan">
-                  {EVENT_CONFIG.schedule.map((item) => {
-                    const [t, ap] = item.time.split(" ");
-                    return (
-                      <li key={item.time}>
-                        <span className="time">
-                          {t}
-                          <small>{ap}</small>
-                        </span>
-                        <span className="what">{item.short}</span>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-            </div>
-
-            {/* 5 — Dress code & details */}
-            <div data-scene className="scene">
-              <div className="glass center">
-                <p className="t-label">Dress code</p>
-                <h2 className="t-h2">Red or green</h2>
-                <div className="swatches" aria-hidden="true">
-                  <span className="swatch" style={{ background: "#c4122f" }} />
-                  <span className="swatch" style={{ background: "#14804d" }} />
-                  <span className="swatch" style={{ background: "#ffd978" }} />
-                </div>
-                <p className="t-body">
-                  Veg &amp; non-veg dinner, wine and desserts — all on us. Kids of every age welcome.
-                </p>
-                <button type="button" onClick={goToRsvp} className="btn btn-gold">
-                  RSVP by Dec 20
-                </button>
-              </div>
-            </div>
-
-            <div className="cue" aria-hidden="true">
-              <span>Scroll</span>
-              <i>⌄</i>
-            </div>
-
-            <nav className="dots" aria-label="Invitation sections">
-              {SCENES.map((s, i) => (
-                <button
-                  key={s.id}
-                  data-dot
-                  data-active={i === 0 ? "1" : "0"}
-                  type="button"
-                  className="dot"
-                  aria-label={`Go to ${s.name}`}
-                  onClick={() => goToScene(i)}
-                />
-              ))}
-            </nav>
-          </div>
-        </section>
-
-        <section
-          id="rsvp"
-          className="rsvp-sec"
-          style={{
-            backgroundImage: `linear-gradient(rgba(8,2,4,.78), rgba(8,2,4,.9)), url(${img("feast-dinner.webp")})`,
-          }}
-        >
-          <div className="rsvp-inner">
-            <div className="center">
-              <p className="t-label">Kindly reply by {EVENT_CONFIG.rsvpDeadline}</p>
-              <h2 className="t-h2 mt-2">Will you join us?</h2>
-            </div>
-            <div className="rsvp-scale">
-              <RsvpForm defaultGuestName={guestName} onYesCelebrate={celebrate} />
-            </div>
-            <footer className="foot">
-              <p className="t-script t-script-md">Merry Christmas</p>
-              <p className="t-body t-strong">Manu &amp; Minu</p>
-              <p className="t-body mt-1">{EVENT_CONFIG.venue.fullAddress}</p>
-            </footer>
-          </div>
-        </section>
+      {/* Main Pinned Still-Page Experience (no wrapper z-index so z-[12..14] fireworks shine above backdrops & below cards) */}
+      <main className="relative">
+        <PinnedTheaterStage
+          guestName={guestName}
+          onYesCelebrate={triggerCelebration}
+          onStartMusic={handleStartMusicOnDoor}
+          jumpToRsvpSignal={jumpToRsvpSignal}
+        />
       </main>
+
+      {/* WhatsApp-Native Liquid Glass Floating Mobile Dock */}
+      <MobileConciergeDock
+        musicEnabled={musicEnabled}
+        onToggleMusic={handleToggleMusic}
+        onJumpToRsvp={handleJumpToRsvp}
+      />
     </div>
   );
 }

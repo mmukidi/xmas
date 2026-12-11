@@ -1,46 +1,36 @@
-# Christmas Invitation & RSVP — Manu & Minu
+# Christmas Greeting Invitation & RSVP
 
-A mobile-first 3D Christmas invitation built with **Next.js (static export)**, **Tailwind CSS 4** and plain CSS 3D transforms.
+A custom, mobile-first interactive Christmas greeting card and RSVP web app built with **Next.js (App Router)**, **Tailwind CSS**, and **Framer Motion**.
 
-## How it feels
+## Highlights
 
-- **Apple-style "stay in one place" scrolling.** One pinned screen; as you scroll, photo backgrounds cross-fade and a translucent 3D glass card flies in and out (5 short scenes, then the RSVP). Total length is about 5 screens.
-- **Native scrolling only.** No scroll hijacking and no smooth-scroll library: one passive scroll listener (`src/lib/useStoryScroll.ts`) writes CSS variables, CSS does the rest.
-- **Fireworks** drift behind the glass (`src/components/Fireworks.tsx`) and a bigger show fires when someone RSVPs yes. Paused off-screen and for reduced-motion.
-- **Mobile-first type:** Inter + Great Vibes script, nothing under 16px, high-contrast white/gold on dark photos.
-- Reduced-motion and no-JS visitors get the same content as a simple stacked page.
-- Light page: ~1 MB of WebP images; music downloads only after the first scroll.
+- **Scroll-Scrubbed Velvet Curtain & Conservatory Arch Reveal**: Instant zero-scroll WhatsApp cover showing Who/When/Where, followed by twin velvet emerald curtains & hanging golden ornaments that physically part open as you scroll (or tap the crimson wax seal) to bloom into the snow-covered Victorian Conservatory.
+- **Bespoke 4K Editorial Photography & Sticky Stacking Deck**: Four cohesive Christmas photographs layered in a sticky stacking card deck (`When & Where`, interactive `Dress Code Color Swatches`, and a scroll-drawn golden `Order of the Evening` timeline) plus a 3D scroll-tilted cotton letterpress greeting card.
+- **WhatsApp Mobile-First UX**: Built for mobile in-app browsers with a Liquid Glass floating bottom dock (`RSVP`, `Maps`, `Save`, `Music`), iOS anti-zoom form inputs, `100svh` layout, and dynamic photographic `1200×630` Open Graph preview cards.
+- **15-Second Frictionless RSVP**: Attendance status, party size, guest names, dietary preferences, playlist song requests, golden confetti burst on confirmation, and a live Holiday Wishes Wall.
+- **One-Click Calendar & Maps**: Generates a downloadable `.ics` file (`/api/calendar`), Google Calendar link, and Apple/Google Maps links.
+- **Private Host Dashboard (`/admin`)**: PIN-protected dashboard with live headcount metrics, searchable guest table, CSV export, bulk personalized link generator, WhatsApp share buttons, and downloadable QR codes for printed cards.
+- **Pluggable Storage**: Works immediately locally (JSON file in `data/rsvps.json`), and switches to **Supabase** or **Google Sheets** in production via environment variables.
 
-## Run locally
+## Quick Start
 
 ```bash
 npm install
 npm run dev
 ```
 
-Personalized link: `http://localhost:3000/?to=Sarah%20%26%20Alex`
+- Invitation: `http://localhost:3000`
+- Personalized preview: `http://localhost:3000/?to=Sarah%20%26%20Alex`
+- Host Dashboard: `http://localhost:3000/admin` (default PIN: `2026`)
 
-## Edit the event
+## Customize Your Event
 
-Everything (text, date, address, schedule, dress code) lives in **`src/config/event.ts`**.
+Edit **`src/config/event.ts`** to update the title, greeting letter, host names, date/time, venue & map links, dress code, schedule, and WhatsApp message template.
 
-## Deploy (GitHub Pages)
+## Deploy to GitHub Pages (Included Workflow)
 
-`.github/workflows/deploy.yml` builds and publishes on every push to `main`
-(Settings → Pages → Source: **GitHub Actions**).
+This repo includes `.github/workflows/deploy.yml` which automatically builds and deploys the static site to GitHub Pages on every push to `main`:
 
-## Live RSVPs + private host dashboard
-
-Without a backend, RSVPs only stay in each guest's own browser. To collect them for real:
-
-1. Create a Google Sheet → **Extensions → Apps Script** → paste `docs/google-sheets-script.gs`.
-2. Set **`HOST_KEY`** at the top of the script to a long random passphrase (this is what protects guest data; reads are refused while it is empty).
-3. **Deploy → New deployment → Web app** (Execute as: Me, Who has access: Anyone). Re-deploy as a *new version* after any edit.
-4. In GitHub: **Settings → Secrets and variables → Actions → Variables** → add `NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL` (the Web App URL).
-5. Host dashboard is at `/admin/` (not linked from the invitation, `noindex`). Log in with your **host key**. The key is checked by the Apps Script, never stored in the site code.
-
-`NEXT_PUBLIC_GOOGLE_SHEETS_SECRET` is optional and only filters spam: it ships to every guest's browser, so it is **not** a password.
-
-## Privacy
-
-No third-party IP lookup; invite opens log only the guest label, device type, source app and time zone.
+1. In your GitHub repository, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+2. Push to `main` — GitHub Actions builds the static export with the exact repository base path and publishes to `https://<username>.github.io/<repo>/`.
+3. *(Optional for live shared RSVPs across all guests)* Deploy `docs/google-sheets-script.gs` as a Google Apps Script Web App (`Execute as: Me`, `Who has access: Anyone`) and add `NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL` (and optionally `NEXT_PUBLIC_HOST_PIN`) under **Settings → Secrets and variables → Actions → Variables**.

@@ -255,7 +255,7 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
         ref={audioRef}
         src={assetPath("/audio/christmas-bg.mp3")}
         loop
-        preload="none"
+        preload="auto"
         playsInline
         aria-hidden="true"
         onPlay={() => {
