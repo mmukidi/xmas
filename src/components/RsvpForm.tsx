@@ -120,18 +120,18 @@ export function RsvpForm({ defaultGuestName, onSubmitted }: RsvpFormProps) {
   return (
     <div
       id="rsvp"
-      className="paper-card relative mx-auto max-w-3xl scroll-mt-24 overflow-hidden rounded-[32px] px-6 py-10 text-[#152a20] sm:px-12 sm:py-13"
+      className="paper-card relative mx-auto max-w-3xl scroll-mt-24 overflow-hidden rounded-[32px] px-6 py-10 text-[#2c0911] sm:px-12 sm:py-13"
     >
       <GoldConfettiBurst active={showConfetti} />
 
       <div className="mb-8 text-center">
-        <p className="text-[11px] font-semibold tracking-[0.26em] text-[#8f6b25] uppercase">
+        <p className="text-[11px] font-semibold tracking-[0.26em] text-[#8a1529] uppercase">
           Kindly Reply By {EVENT_CONFIG.rsvpDeadline}
         </p>
-        <h2 className="font-serif-display mt-1.5 text-3xl font-semibold text-[#0d271c] sm:text-5xl">
+        <h2 className="font-serif-display mt-1.5 text-3xl font-semibold text-[#3f0713] sm:text-5xl">
           RSVP for the Celebration
         </h2>
-        <p className="mt-2 text-sm text-[#54665d]">
+        <p className="mt-2 text-sm text-[#6b3640]">
           Takes 15 seconds — no account needed. Re-submit with the same email
           anytime to update.
         </p>
@@ -147,7 +147,7 @@ export function RsvpForm({ defaultGuestName, onSubmitted }: RsvpFormProps) {
             transition={{ duration: 0.45 }}
             className="mx-auto max-w-lg rounded-2xl border border-[#cfa85b]/60 bg-[#fcfaf4] p-7 text-center shadow-md"
           >
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#0e291e] to-[#1a4935] text-[#f5e3ba] shadow-lg ring-4 ring-[#d6b267]/25">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#6b0f20] to-[#9c192f] text-[#faecc8] shadow-lg ring-4 ring-[#d6b267]/30">
               {receipt.status === "attending" ? (
                 <CheckCircle2 className="h-8 w-8" />
               ) : (
@@ -158,7 +158,7 @@ export function RsvpForm({ defaultGuestName, onSubmitted }: RsvpFormProps) {
             <p className="text-[11px] font-semibold tracking-[0.24em] text-[#8f6b25] uppercase">
               {receipt.updated ? "RSVP Updated" : "RSVP Confirmed"}
             </p>
-            <h3 className="font-serif-display mt-1.5 text-3xl font-semibold text-[#0d271c]">
+            <h3 className="font-serif-display mt-1.5 text-3xl font-semibold text-[#3f0713]">
               {receipt.status === "attending"
                 ? `We can't wait to celebrate with you, ${receipt.name}!`
                 : `Thank you for letting us know, ${receipt.name}.`}
@@ -185,7 +185,7 @@ export function RsvpForm({ defaultGuestName, onSubmitted }: RsvpFormProps) {
                   <button
                     type="button"
                     onClick={downloadIcsFile}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#0e291e] px-5 py-2.5 text-xs font-semibold text-[#fcf9f2] shadow-xs transition hover:bg-[#184231]"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#6b0f20] px-5 py-2.5 text-xs font-semibold text-[#fffaf2] shadow-xs transition hover:bg-[#8a1529]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Apple / Outlook (.ics)
@@ -238,19 +238,19 @@ export function RsvpForm({ defaultGuestName, onSubmitted }: RsvpFormProps) {
                 onClick={() => setStatus("attending")}
                 className={`flex flex-col items-center justify-center rounded-2xl border-2 px-4 py-4.5 text-center transition ${
                   status === "attending"
-                    ? "border-[#0e291e] bg-gradient-to-br from-[#0e291e] to-[#173f2f] text-[#fcf9f2] shadow-lg"
-                    : "border-[#dfd2ba] bg-[#fcfaf4] text-[#283c33] hover:border-[#cfa85b]"
+                    ? "border-[#781122] bg-gradient-to-br from-[#781122] to-[#4f0a16] text-[#fffaf2] shadow-lg"
+                    : "border-[#e3d2bc] bg-[#fcfaf4] text-[#3f141e] hover:border-[#cfa85b]"
                 }`}
               >
                 <span className="flex items-center gap-1.5 font-serif-display text-xl font-semibold sm:text-2xl">
-                  <Sparkles className="h-4 w-4 text-[#ebd197]" />
+                  <Sparkles className="h-4 w-4 text-[#faecc8]" />
                   Joyfully Accepts
                 </span>
                 <span
                   className={`mt-0.5 text-xs ${
                     status === "attending"
-                      ? "text-[#c9dad2]"
-                      : "text-[#65776e]"
+                      ? "text-[#f5cfd6]"
+                      : "text-[#7a4a53]"
                   }`}
                 >
                   Count me in!
@@ -262,8 +262,8 @@ export function RsvpForm({ defaultGuestName, onSubmitted }: RsvpFormProps) {
                 onClick={() => setStatus("declined")}
                 className={`flex flex-col items-center justify-center rounded-2xl border-2 px-4 py-4.5 text-center transition ${
                   status === "declined"
-                    ? "border-[#7a1e27] bg-gradient-to-br from-[#7a1e27] to-[#5e141b] text-[#fcf9f2] shadow-lg"
-                    : "border-[#dfd2ba] bg-[#fcfaf4] text-[#283c33] hover:border-[#cfa85b]"
+                    ? "border-[#3c1d24] bg-gradient-to-br from-[#3c1d24] to-[#241015] text-[#fffaf2] shadow-lg"
+                    : "border-[#e3d2bc] bg-[#fcfaf4] text-[#3f141e] hover:border-[#cfa85b]"
                 }`}
               >
                 <span className="font-serif-display text-xl font-semibold sm:text-2xl">
@@ -271,7 +271,7 @@ export function RsvpForm({ defaultGuestName, onSubmitted }: RsvpFormProps) {
                 </span>
                 <span
                   className={`mt-0.5 text-xs ${
-                    status === "declined" ? "text-[#f2d0d3]" : "text-[#65776e]"
+                    status === "declined" ? "text-[#e5c5cb]" : "text-[#7a4a53]"
                   }`}
                 >
                   Celebrating from afar
@@ -411,8 +411,8 @@ export function RsvpForm({ defaultGuestName, onSubmitted }: RsvpFormProps) {
                             onClick={() => toggleDietary(option)}
                             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
                               selected
-                                ? "border-[#0e291e] bg-[#0e291e] text-[#fcf9f2]"
-                                : "border-[#d8c9ae] bg-[#fffdf8] text-[#2e4238] hover:border-[#b88e3d]"
+                                ? "border-[#781122] bg-[#781122] text-[#fffaf2]"
+                                : "border-[#d8c9ae] bg-[#fffdf8] text-[#451721] hover:border-[#b88e3d]"
                             }`}
                           >
                             {selected && (
@@ -475,7 +475,7 @@ export function RsvpForm({ defaultGuestName, onSubmitted }: RsvpFormProps) {
                   type="checkbox"
                   checked={showOnWall}
                   onChange={(e) => setShowOnWall(e.target.checked)}
-                  className="h-4 w-4 rounded border-[#cbb998] accent-[#0e291e]"
+                  className="h-4 w-4 rounded border-[#cbb998] accent-[#781122]"
                 />
                 Share my greeting on the invitation&apos;s Holiday Wishes Wall
               </label>
@@ -493,7 +493,7 @@ export function RsvpForm({ defaultGuestName, onSubmitted }: RsvpFormProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0c261b] via-[#153e2d] to-[#0c261b] px-6 py-4 text-sm font-semibold tracking-wide text-[#faecc8] shadow-[0_14px_34px_-10px_rgba(10,30,22,0.8)] ring-1 ring-[#d6b267]/50 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#5c0d1c] via-[#8c152a] to-[#5c0d1c] px-6 py-4 text-sm font-semibold tracking-wide text-[#faecc8] shadow-[0_14px_34px_-10px_rgba(70,8,20,0.8)] ring-1 ring-[#ebd197]/55 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
             >
               {submitting ? (
                 <>

@@ -114,7 +114,7 @@ export function AdminDashboard() {
     QRCode.toDataURL(singleInviteUrl, {
       width: 280,
       margin: 2,
-      color: { dark: "#0e291e", light: "#fcf9f2" },
+      color: { dark: "#5c0d1c", light: "#fffaf2" },
     })
       .then(setQrDataUrl)
       .catch(() => setQrDataUrl(""));
@@ -188,14 +188,14 @@ export function AdminDashboard() {
   if (!authenticated) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        <div className="paper-card w-full max-w-md rounded-[26px] p-8 text-[#13291f]">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#0e291e] text-[#ebd197]">
+        <div className="paper-card w-full max-w-md rounded-[26px] p-8 text-[#2c0911]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#6b0f20] text-[#faecc8]">
             <Lock className="h-5 w-5" />
           </div>
-          <p className="text-center text-[11px] font-semibold tracking-[0.22em] text-[#8f6b25] uppercase">
+          <p className="text-center text-[11px] font-semibold tracking-[0.22em] text-[#8a1529] uppercase">
             Private Host Area
           </p>
-          <h1 className="font-serif-display mt-1 text-center text-3xl font-semibold text-[#0d271c]">
+          <h1 className="font-serif-display mt-1 text-center text-3xl font-semibold text-[#3f0713]">
             Host RSVP Dashboard
           </h1>
           <p className="mt-2 text-center text-xs leading-relaxed text-[#55685f]">
@@ -231,7 +231,7 @@ export function AdminDashboard() {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0e291e] px-5 py-3.5 text-sm font-semibold text-[#faf4e8] transition hover:bg-[#173f2f]"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#6b0f20] px-5 py-3.5 text-sm font-semibold text-[#fffaf2] transition hover:bg-[#8a1529]"
             >
               Unlock Dashboard
             </button>
@@ -255,7 +255,7 @@ export function AdminDashboard() {
     <div className="min-h-screen px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Top Navigation */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#d6b267]/25 bg-[#0c241a]/90 px-6 py-4 backdrop-blur-md">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#ebd197]/30 bg-[#2b060e]/90 px-6 py-4 backdrop-blur-md">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.2em] text-[#ebd197] uppercase">
@@ -313,7 +313,7 @@ export function AdminDashboard() {
 
         {/* Live Metrics */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-[#d6b267]/30 bg-[#0e2a1e]/90 p-5">
+          <div className="rounded-2xl border border-[#ebd197]/35 bg-[#380812]/90 p-5">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#ebd197] uppercase">
               Total Headcount
             </p>
@@ -325,7 +325,7 @@ export function AdminDashboard() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#d6b267]/20 bg-[#0c241a]/80 p-5">
+          <div className="rounded-2xl border border-[#ebd197]/22 bg-[#28050d]/85 p-5">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#a5bbb0] uppercase">
               Accepted Parties
             </p>
@@ -337,7 +337,7 @@ export function AdminDashboard() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#d6b267]/20 bg-[#0c241a]/80 p-5">
+          <div className="rounded-2xl border border-[#ebd197]/22 bg-[#28050d]/85 p-5">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#a5bbb0] uppercase">
               Declined
             </p>
@@ -347,7 +347,7 @@ export function AdminDashboard() {
             <p className="mt-1 text-xs text-[#a5bbb0]">Sending holiday love</p>
           </div>
 
-          <div className="rounded-2xl border border-[#d6b267]/20 bg-[#0c241a]/80 p-5">
+          <div className="rounded-2xl border border-[#ebd197]/22 bg-[#28050d]/85 p-5">
             <p className="text-[11px] font-semibold tracking-[0.18em] text-[#a5bbb0] uppercase">
               Dietary Summary
             </p>

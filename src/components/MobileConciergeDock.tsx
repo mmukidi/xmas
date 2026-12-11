@@ -45,7 +45,7 @@ export function MobileConciergeDock({
           <div className="liquid-dock mx-auto flex max-w-md items-center justify-between gap-1.5 rounded-full p-1.5">
             <a
               href="#rsvp"
-              className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#c79d4b] via-[#f2dc9f] to-[#cfa352] px-4 text-xs font-bold tracking-[0.14em] text-[#071811] uppercase shadow-md active:scale-95"
+              className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#c7953e] via-[#f8e4a8] to-[#cfa049] px-4 text-xs font-bold tracking-[0.14em] text-[#22040a] uppercase shadow-md active:scale-95"
             >
               <Sparkles className="h-3.5 w-3.5" />
               RSVP
@@ -78,8 +78,8 @@ export function MobileConciergeDock({
               aria-label={musicEnabled ? "Mute holiday music" : "Play holiday music"}
               className={`flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border transition active:scale-95 ${
                 musicEnabled
-                  ? "border-[#ebd197]/70 bg-[#d6b267]/25 text-[#faecc8]"
-                  : "border-white/15 bg-white/5 text-[#bfd0c7]"
+                  ? "border-[#faecc8]/75 bg-[#8a1529]/80 text-[#fff4d4]"
+                  : "border-white/15 bg-white/5 text-[#e6c4cb]"
               }`}
             >
               {musicEnabled ? (

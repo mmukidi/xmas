@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   title: `${EVENT_CONFIG.title} | Invitation & RSVP`,
   description: `${EVENT_CONFIG.subtitle} — ${EVENT_CONFIG.dateDisplay} at ${EVENT_CONFIG.venue.name}. Open your holiday card and RSVP.`,
   icons: {
-    icon: assetPath("/icon.png"),
-    apple: assetPath("/icon.png"),
+    icon: assetPath("/icon.svg"),
+    apple: assetPath("/icon.svg"),
   },
   openGraph: {
     type: "website",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#040f0a",
+  themeColor: "#130205",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -54,7 +54,7 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
-          href={assetPath("/images/hero-conservatory.jpg")}
+          href={assetPath("/images/hero-crimson.jpg")}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

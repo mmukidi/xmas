@@ -53,19 +53,19 @@ export const EVENT_CONFIG: EventConfig = {
   timeDisplay: "6:30 PM – 11:00 PM EST",
   rsvpDeadline: "December 18, 2026",
   venue: {
-    name: "The Evergreen Conservatory",
+    name: "The Grand Crimson Hall",
     addressLine1: "124 Winterberry Lane",
     addressLine2: "Maple Heights, NY 10012",
-    notes: "Complimentary parking & coat check at the main garden entrance.",
+    notes: "Complimentary parking & coat check at the main lantern entrance.",
     googleMapsUrl:
       "https://www.google.com/maps/search/?api=1&query=124+Winterberry+Lane+Maple+Heights+NY+10012",
     appleMapsUrl:
       "https://maps.apple.com/?q=124+Winterberry+Lane,+Maple+Heights,+NY+10012",
   },
   dressCode: {
-    title: "Festive Cocktail & Cozy Elegance",
+    title: "Royal Crimson & Champagne Elegance",
     description:
-      "Velvet, evergreen, warm gold, or your favorite holiday sparkle.",
+      "Velvet crimson, rich burgundy, warm champagne gold, or your brightest holiday sparkle.",
   },
   schedule: [
     {
