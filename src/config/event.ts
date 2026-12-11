@@ -32,14 +32,14 @@ export interface EventConfig {
 
 export const EVENT_CONFIG: EventConfig = {
   title: "Christmas Celebration",
-  subtitle: "Games, Feast, Music & Holiday Cheer in Apex",
+  subtitle: "Joy, Games, Feast & Warm Holiday Fellowship",
   hosts: "Manu & Minu",
-  greetingHeading: "Warmest Christmas Wishes",
+  greetingHeading: "Glory, Peace & Warmest Christmas Wishes",
   greetingParagraphs: [
-    "Christmas in North Carolina may not come with snow outside, but our home is glowing with twinkling lights, festive music, and the warmth of the people we love most!",
-    "Come celebrate Christmas Day with us—starting with super fun kids' games and lively family games, followed by a delicious Veg & Non-Veg holiday feast, laughter, and great memories all evening long.",
+    "Under the light of the Christmas Star, we celebrate the season of humble love, peace, and gratitude—opening our doors and our hearts to share the joy of Christmas with the people we treasure most.",
+    "Come spend Christmas Day with us! We'll kick off the afternoon with joyful kids' games and lively family challenges, gather around a delicious Veg & Non-Veg holiday feast, and celebrate with music, warmth, and laughter all evening long.",
   ],
-  closingLine: "With warm Christmas wishes & love,",
+  closingLine: "With love, blessings & Christmas joy,",
   dateIso: "2026-12-25T15:00:00-05:00",
   endDateIso: "2026-12-25T23:00:00-05:00",
   dateDisplay: "Friday, December 25, 2026",
@@ -88,7 +88,7 @@ export const EVENT_CONFIG: EventConfig = {
   calendarDescription:
     "You're invited to Manu & Minu's Christmas Party! Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Kids games start at 3 PM, family games at 4:30 PM, followed by Veg & Non-Veg Christmas dinner & celebration!",
   whatsappTemplate:
-    "🎄✨ Merry Christmas, {guest}! Manu & Minu warmly invite you and your family to our Christmas Party on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539. Open your invitation & RSVP here: {link}",
+    "🎄✨ Merry Christmas, {guest}! Manu & Minu warmly invite you and your family to our Christmas Party on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539. Open our wooden Christmas doors & RSVP here: {link}",
 };
 
 export function getSiteUrl(): string {

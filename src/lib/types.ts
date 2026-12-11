@@ -56,6 +56,17 @@ export interface RsvpRecord extends RsvpInput {
   updatedAt: string;
 }
 
+export interface VisitRecord {
+  id: string;
+  guestLabel: string;
+  openedAt: string;
+  location: string;
+  timezone: string;
+  device: string;
+  source: string;
+  urlQuery: string;
+}
+
 export interface RsvpStats {
   totalResponses: number;
   yesResponses: number;
@@ -69,5 +80,7 @@ export interface RsvpStats {
   kidsNonVeg: number;
   totalVeg: number;
   totalNonVeg: number;
+  totalOpens: number;
+  openedNotRsvpedCount: number;
   backend: string;
 }

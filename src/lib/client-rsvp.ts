@@ -2,9 +2,12 @@ import {
   rsvpInputSchema,
   type RsvpRecord,
   type RsvpStats,
+  type VisitRecord,
 } from "@/lib/types";
 
-const STORAGE_KEY = "xmas_rsvps_v2";
+const RSVP_STORAGE_KEY = "xmas_rsvps_v2";
+const VISIT_STORAGE_KEY = "xmas_visits_v1";
+const VISIT_SESSION_LOGGED_KEY = "xmas_visit_logged_session_v1";
 const ADMIN_SESSION_KEY = "xmas_host_unlocked_v1";
 
 const SHEETS_WEBHOOK_URL =
@@ -12,31 +15,31 @@ const SHEETS_WEBHOOK_URL =
 const SHEETS_SECRET = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_SECRET || "";
 const HOST_PIN = process.env.NEXT_PUBLIC_HOST_PIN || "2026";
 
-function generateId(): string {
+function generateId(prefix: string): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
-  return `rsvp-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function readLocalRecords(): RsvpRecord[] {
+function readLocal<T>(key: string): T[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as RsvpRecord[]) : [];
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
   } catch {
     return [];
   }
 }
 
-function writeLocalRecords(records: RsvpRecord[]): void {
+function writeLocal<T>(key: string, items: T[]): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    window.localStorage.setItem(key, JSON.stringify(items));
   } catch {
-    // Ignore private-mode storage quota errors
+    // Ignore private browsing quota errors
   }
 }
 
@@ -63,6 +66,109 @@ export function lockHost(): void {
   }
 }
 
+function detectDevice(): string {
+  if (typeof navigator === "undefined") return "Unknown";
+  const ua = navigator.userAgent;
+  if (/iPhone/i.test(ua)) return "iPhone";
+  if (/iPad/i.test(ua)) return "iPad";
+  if (/Android/i.test(ua)) return "Android";
+  if (/Mac/i.test(ua)) return "Mac Desktop";
+  if (/Windows/i.test(ua)) return "Windows PC";
+  return "Browser";
+}
+
+function detectSource(): string {
+  if (typeof navigator === "undefined" || typeof document === "undefined") {
+    return "Direct Link";
+  }
+  const ua = navigator.userAgent;
+  const ref = document.referrer.toLowerCase();
+  if (/WhatsApp/i.test(ua) || ref.includes("whatsapp")) return "WhatsApp";
+  if (/Instagram/i.test(ua) || ref.includes("instagram")) return "Instagram";
+  if (/FBAN|FBAV|FB_IAB/i.test(ua) || ref.includes("facebook")) return "Facebook";
+  if (ref.includes("mail.") || ref.includes("gmail")) return "Email";
+  if (ref) {
+    try {
+      return new URL(ref).hostname.replace(/^www\./, "");
+    } catch {
+      return "Web Link";
+    }
+  }
+  return /iPhone|Android/i.test(ua) ? "WhatsApp / SMS Direct" : "Direct Browser";
+}
+
+async function resolveApproxLocation(timezone: string): Promise<string> {
+  try {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 2400);
+    const res = await fetch("https://ipapi.co/json/", {
+      signal: controller.signal,
+    });
+    window.clearTimeout(timer);
+    if (res.ok) {
+      const data = (await res.json()) as {
+        city?: string;
+        region_code?: string;
+        country_code?: string;
+      };
+      const parts = [data.city, data.region_code, data.country_code].filter(
+        Boolean
+      );
+      if (parts.length > 0) return parts.join(", ");
+    }
+  } catch {
+    // Graceful fallback to timezone
+  }
+  return timezone ? `Timezone: ${timezone}` : "Location unavailable";
+}
+
+/**
+ * Automatically logs when a guest opens the web link (once per session),
+ * capturing guest label (?to=), source app, device, and approximate location.
+ */
+export async function logInviteVisit(guestName?: string): Promise<void> {
+  if (typeof window === "undefined") return;
+  const label = guestName?.trim() || "Universal Link Visitor";
+  const sessionKey = `${VISIT_SESSION_LOGGED_KEY}:${label.toLowerCase()}`;
+  if (window.sessionStorage.getItem(sessionKey) === "1") return;
+  window.sessionStorage.setItem(sessionKey, "1");
+
+  const timezone =
+    Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown";
+  const location = await resolveApproxLocation(timezone);
+
+  const visit: VisitRecord = {
+    id: generateId("visit"),
+    guestLabel: label,
+    openedAt: new Date().toISOString(),
+    location,
+    timezone,
+    device: detectDevice(),
+    source: detectSource(),
+    urlQuery: window.location.search || "/",
+  };
+
+  const existing = readLocal<VisitRecord>(VISIT_STORAGE_KEY);
+  existing.unshift(visit);
+  writeLocal(VISIT_STORAGE_KEY, existing.slice(0, 300));
+
+  if (SHEETS_WEBHOOK_URL) {
+    try {
+      await fetch(SHEETS_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "log_visit",
+          secret: SHEETS_SECRET,
+          visit,
+        }),
+      });
+    } catch {
+      // Best-effort remote visit log
+    }
+  }
+}
+
 export async function listRsvpRecords(): Promise<RsvpRecord[]> {
   if (SHEETS_WEBHOOK_URL) {
     try {
@@ -70,9 +176,15 @@ export async function listRsvpRecords(): Promise<RsvpRecord[]> {
       if (SHEETS_SECRET) url.searchParams.set("secret", SHEETS_SECRET);
       const res = await fetch(url.toString(), { cache: "no-store" });
       if (res.ok) {
-        const data = (await res.json()) as { records?: RsvpRecord[] };
+        const data = (await res.json()) as {
+          records?: RsvpRecord[];
+          visits?: VisitRecord[];
+        };
+        if (Array.isArray(data.visits)) {
+          writeLocal(VISIT_STORAGE_KEY, data.visits);
+        }
         if (Array.isArray(data.records)) {
-          writeLocalRecords(data.records);
+          writeLocal(RSVP_STORAGE_KEY, data.records);
           return data.records.sort(
             (a, b) =>
               new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
@@ -84,8 +196,52 @@ export async function listRsvpRecords(): Promise<RsvpRecord[]> {
     }
   }
 
-  return readLocalRecords().sort(
+  return readLocal<RsvpRecord>(RSVP_STORAGE_KEY).sort(
     (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+  );
+}
+
+export async function listVisitRecords(): Promise<VisitRecord[]> {
+  if (SHEETS_WEBHOOK_URL) {
+    try {
+      const url = new URL(SHEETS_WEBHOOK_URL);
+      url.searchParams.set("include", "visits");
+      if (SHEETS_SECRET) url.searchParams.set("secret", SHEETS_SECRET);
+      const res = await fetch(url.toString(), { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { visits?: VisitRecord[] };
+        if (Array.isArray(data.visits)) {
+          writeLocal(VISIT_STORAGE_KEY, data.visits);
+          return data.visits.sort(
+            (a, b) =>
+              new Date(b.openedAt).getTime() - new Date(a.openedAt).getTime()
+          );
+        }
+      }
+    } catch {
+      // Fallback to local
+    }
+  }
+
+  return readLocal<VisitRecord>(VISIT_STORAGE_KEY).sort(
+    (a, b) => new Date(b.openedAt).getTime() - new Date(a.openedAt).getTime()
+  );
+}
+
+export function clearLocalVisits(): void {
+  writeLocal<VisitRecord>(VISIT_STORAGE_KEY, []);
+}
+
+export function findMatchingRsvpForVisit(
+  visit: VisitRecord,
+  records: RsvpRecord[]
+): RsvpRecord | undefined {
+  const label = visit.guestLabel.trim().toLowerCase();
+  if (!label || label === "universal link visitor") return undefined;
+  return records.find(
+    (r) =>
+      r.name.trim().toLowerCase() === label ||
+      r.invitedAs.trim().toLowerCase() === label
   );
 }
 
@@ -108,7 +264,7 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
   const now = new Date().toISOString();
   const matchKey = (input.contact || input.name).trim().toLowerCase();
 
-  const records = readLocalRecords();
+  const records = readLocal<RsvpRecord>(RSVP_STORAGE_KEY);
   const existingIdx = records.findIndex(
     (item) => (item.contact || item.name).trim().toLowerCase() === matchKey
   );
@@ -130,13 +286,13 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
   } else {
     finalRecord = {
       ...input,
-      id: generateId(),
+      id: generateId("rsvp"),
       createdAt: now,
       updatedAt: now,
     };
     records.push(finalRecord);
   }
-  writeLocalRecords(records);
+  writeLocal(RSVP_STORAGE_KEY, records);
 
   if (SHEETS_WEBHOOK_URL) {
     try {
@@ -158,7 +314,7 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
         if (typeof data.updated === "boolean") updated = data.updated;
       }
     } catch {
-      // Keep local record if webhook is temporarily unreachable
+      // Keep local record
     }
   }
 
@@ -166,9 +322,9 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
 }
 
 export async function removeRsvpRecord(id: string): Promise<boolean> {
-  const records = readLocalRecords();
+  const records = readLocal<RsvpRecord>(RSVP_STORAGE_KEY);
   const next = records.filter((r) => r.id !== id);
-  writeLocalRecords(next);
+  writeLocal(RSVP_STORAGE_KEY, next);
 
   if (SHEETS_WEBHOOK_URL) {
     try {
@@ -189,7 +345,10 @@ export async function removeRsvpRecord(id: string): Promise<boolean> {
   return next.length !== records.length;
 }
 
-export function computeRsvpStats(records: RsvpRecord[]): RsvpStats {
+export function computeRsvpStats(
+  records: RsvpRecord[],
+  visits: VisitRecord[] = []
+): RsvpStats {
   let yesResponses = 0;
   let noResponses = 0;
   let adultsVeg = 0;
@@ -214,6 +373,10 @@ export function computeRsvpStats(records: RsvpRecord[]): RsvpStats {
   const totalVeg = adultsVeg + kidsVeg;
   const totalNonVeg = adultsNonVeg + kidsNonVeg;
 
+  const openedNotRsvpedCount = visits.filter(
+    (v) => !findMatchingRsvpForVisit(v, records)
+  ).length;
+
   return {
     totalResponses: records.length,
     yesResponses,
@@ -227,6 +390,8 @@ export function computeRsvpStats(records: RsvpRecord[]): RsvpStats {
     kidsNonVeg,
     totalVeg,
     totalNonVeg,
+    totalOpens: visits.length,
+    openedNotRsvpedCount,
     backend: getActiveBackendName(),
   };
 }
@@ -239,8 +404,20 @@ function csvEscape(value: string | number | boolean): string {
   return str;
 }
 
-export function downloadRsvpsCsv(records: RsvpRecord[]): void {
+function triggerCsvDownload(filename: string, csv: string): void {
   if (typeof window === "undefined") return;
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function downloadRsvpsCsv(records: RsvpRecord[]): void {
   const headers = [
     "Name",
     "Contact",
@@ -254,7 +431,6 @@ export function downloadRsvpsCsv(records: RsvpRecord[]): void {
     "Invited As",
     "Updated At",
   ];
-
   const rows = records.map((r) =>
     [
       r.name,
@@ -272,15 +448,43 @@ export function downloadRsvpsCsv(records: RsvpRecord[]): void {
       .map(csvEscape)
       .join(",")
   );
+  triggerCsvDownload("manu-minu-rsvps.csv", [headers.join(","), ...rows].join("\r\n"));
+}
 
-  const csv = [headers.join(","), ...rows].join("\r\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "manu-minu-christmas-rsvps.csv";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+export function downloadVisitsCsv(
+  visits: VisitRecord[],
+  records: RsvpRecord[]
+): void {
+  const headers = [
+    "Guest / Link Label",
+    "Status",
+    "Where Opened (App/Source)",
+    "Device",
+    "Location",
+    "Timezone",
+    "Opened At",
+  ];
+  const rows = visits.map((v) => {
+    const match = findMatchingRsvpForVisit(v, records);
+    const statusLabel = match
+      ? match.status === "yes"
+        ? "RSVPed (Coming)"
+        : "RSVPed (Not Coming)"
+      : "Opened - Not RSVPed Yet";
+    return [
+      v.guestLabel,
+      statusLabel,
+      v.source,
+      v.device,
+      v.location,
+      v.timezone,
+      v.openedAt,
+    ]
+      .map(csvEscape)
+      .join(",");
+  });
+  triggerCsvDownload(
+    "manu-minu-link-opens.csv",
+    [headers.join(","), ...rows].join("\r\n")
+  );
 }

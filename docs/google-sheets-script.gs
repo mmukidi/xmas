@@ -1,6 +1,8 @@
 /**
  * Optional Zero-Database Storage: Google Sheets Webhook for Manu & Minu's Christmas Party
- * Tracks Adults Veg, Adults Non-Veg, Kids Veg, Kids Non-Veg, and Total Guests.
+ * Automatically maintains TWO tabs:
+ *  1) "RSVPs"  - Coming/Not Coming + Adults Veg, Adults Non-Veg, Kids Veg, Kids Non-Veg
+ *  2) "Visits" - Who opened the web link, where they opened it (source, device, location) & time
  *
  * Setup (2 minutes):
  * 1. Create a new Google Sheet.
@@ -9,10 +11,11 @@
  * 4. Add the Web App URL as NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL in GitHub Actions Variables.
  */
 
-var SHEET_NAME = "RSVPs";
+var RSVP_SHEET_NAME = "RSVPs";
+var VISIT_SHEET_NAME = "Visits";
 var SHARED_SECRET = "";
 
-var HEADERS = [
+var RSVP_HEADERS = [
   "id",
   "name",
   "contact",
@@ -28,12 +31,23 @@ var HEADERS = [
   "updatedAt",
 ];
 
-function getSheet_() {
+var VISIT_HEADERS = [
+  "id",
+  "guestLabel",
+  "openedAt",
+  "location",
+  "timezone",
+  "device",
+  "source",
+  "urlQuery",
+];
+
+function getOrCreateSheet_(name, headers) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(SHEET_NAME);
+  var sheet = ss.getSheetByName(name);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-    sheet.appendRow(HEADERS);
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -50,13 +64,9 @@ function jsonOutput_(obj) {
   );
 }
 
-function doGet(e) {
-  if (!checkSecret_(e && e.parameter ? e.parameter.secret : "")) {
-    return jsonOutput_({ error: "Unauthorized" });
-  }
-  var sheet = getSheet_();
+function readRsvps_() {
+  var sheet = getOrCreateSheet_(RSVP_SHEET_NAME, RSVP_HEADERS);
   var values = sheet.getDataRange().getValues();
-  if (values.length <= 1) return jsonOutput_({ records: [] });
   var records = [];
   for (var i = 1; i < values.length; i++) {
     var row = values[i];
@@ -77,7 +87,38 @@ function doGet(e) {
       updatedAt: String(row[12] || ""),
     });
   }
-  return jsonOutput_({ records: records });
+  return records;
+}
+
+function readVisits_() {
+  var sheet = getOrCreateSheet_(VISIT_SHEET_NAME, VISIT_HEADERS);
+  var values = sheet.getDataRange().getValues();
+  var visits = [];
+  for (var i = 1; i < values.length; i++) {
+    var row = values[i];
+    if (!row[0]) continue;
+    visits.push({
+      id: String(row[0]),
+      guestLabel: String(row[1] || "Universal Link Visitor"),
+      openedAt: String(row[2] || ""),
+      location: String(row[3] || ""),
+      timezone: String(row[4] || ""),
+      device: String(row[5] || ""),
+      source: String(row[6] || ""),
+      urlQuery: String(row[7] || "/"),
+    });
+  }
+  return visits;
+}
+
+function doGet(e) {
+  if (!checkSecret_(e && e.parameter ? e.parameter.secret : "")) {
+    return jsonOutput_({ error: "Unauthorized" });
+  }
+  return jsonOutput_({
+    records: readRsvps_(),
+    visits: readVisits_(),
+  });
 }
 
 function doPost(e) {
@@ -86,7 +127,23 @@ function doPost(e) {
     return jsonOutput_({ error: "Unauthorized" });
   }
 
-  var sheet = getSheet_();
+  if (body.action === "log_visit" && body.visit) {
+    var v = body.visit;
+    var visitSheet = getOrCreateSheet_(VISIT_SHEET_NAME, VISIT_HEADERS);
+    visitSheet.appendRow([
+      v.id,
+      v.guestLabel || "Universal Link Visitor",
+      v.openedAt || new Date().toISOString(),
+      v.location || "",
+      v.timezone || "",
+      v.device || "",
+      v.source || "",
+      v.urlQuery || "/",
+    ]);
+    return jsonOutput_({ ok: true });
+  }
+
+  var sheet = getOrCreateSheet_(RSVP_SHEET_NAME, RSVP_HEADERS);
   var values = sheet.getDataRange().getValues();
 
   if (body.action === "delete" && body.id) {

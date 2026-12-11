@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Music, Sparkles, VolumeX } from "lucide-react";
 import { EVENT_CONFIG, formatGuestSlugToName } from "@/config/event";
+import { logInviteVisit } from "@/lib/client-rsvp";
 import { AmbientMusic } from "./AmbientMusic";
 import { FestiveFireworksCanvas } from "./FestiveFireworksCanvas";
 import { MobileConciergeDock } from "./MobileConciergeDock";
@@ -30,13 +31,16 @@ export function InvitationExperience() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const toParam = params.get("to") || params.get("guest");
+    let formatted: string | undefined;
     if (toParam) {
-      const formatted = formatGuestSlugToName(toParam);
-      if (formatted) {
-        setGuestName(formatted);
-        document.title = `For ${formatted} — Manu & Minu's Christmas Party`;
+      const cleaned = formatGuestSlugToName(toParam);
+      if (cleaned) {
+        formatted = cleaned;
+        setGuestName(cleaned);
+        document.title = `For ${cleaned} — Manu & Minu's Christmas Party`;
       }
     }
+    logInviteVisit(formatted);
   }, []);
 
   return (
