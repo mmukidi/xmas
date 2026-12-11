@@ -19,7 +19,7 @@ export function InvitationExperience() {
   const [fireworksEnabled, setFireworksEnabled] = useState(true);
   const [fireworksBurst, setFireworksBurst] = useState(0);
   const [musicEnabled, setMusicEnabled] = useState(false);
-  const [showMusicHint, setShowMusicHint] = useState(true);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [jumpToRsvpSignal, setJumpToRsvpSignal] = useState(0);
   const musicRef = useRef<AmbientMusicHandle | null>(null);
 
@@ -33,7 +33,7 @@ export function InvitationExperience() {
   }, []);
 
   const handleToggleMusic = useCallback(() => {
-    setShowMusicHint(false);
+    setAutoplayBlocked(false);
     musicRef.current?.toggle();
   }, []);
 
@@ -50,10 +50,6 @@ export function InvitationExperience() {
       }
     }
     logInviteVisit(formatted);
-
-    // Auto-dismiss first-time music hint after 6.5s
-    const hintTimer = window.setTimeout(() => setShowMusicHint(false), 6500);
-    return () => window.clearTimeout(hintTimer);
   }, []);
 
   return (
@@ -68,7 +64,11 @@ export function InvitationExperience() {
         burstTrigger={fireworksBurst}
       />
       <SparkleTrailCanvas />
-      <AmbientMusic ref={musicRef} onPlayingChange={setMusicEnabled} />
+      <AmbientMusic
+        ref={musicRef}
+        onPlayingChange={setMusicEnabled}
+        onAutoplayBlockedChange={setAutoplayBlocked}
+      />
 
       {/* Top Header Bar */}
       <header className="fixed top-0 right-0 left-0 z-40 border-b border-[#f3d78e]/25 bg-gradient-to-r from-[#4b0815]/94 via-[#5c0a19]/92 to-[#0e3825]/94 backdrop-blur-xl">
@@ -117,14 +117,21 @@ export function InvitationExperience() {
 
             <button
               type="button"
+              data-music-toggle="true"
               onClick={handleToggleMusic}
-              title={musicEnabled ? "Mute background music" : "Play Christmas background music"}
+              title={
+                musicEnabled
+                  ? "Mute background music"
+                  : "Unmute background music"
+              }
               aria-label={
-                musicEnabled ? "Mute background music" : "Play Christmas background music"
+                musicEnabled
+                  ? "Mute background music"
+                  : "Unmute background music"
               }
               className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition sm:px-3 ${
                 musicEnabled
-                  ? "border-[#fff2cc]/80 bg-[#134a31] text-[#fff2cc] shadow-sm"
+                  ? "border-[#fff2cc]/85 bg-[#134a31] text-[#fff2cc] shadow-sm"
                   : "border-[#f3d78e]/50 bg-[#134a31]/75 text-[#fff2cc] hover:bg-[#134a31]"
               }`}
             >
@@ -133,23 +140,22 @@ export function InvitationExperience() {
               ) : (
                 <VolumeX className="h-4 w-4" />
               )}
-              <span className="hidden sm:inline">
-                {musicEnabled ? "Music On" : "Music"}
-              </span>
+              <span>{musicEnabled ? "Mute" : "Unmute"}</span>
             </button>
 
-            {/* First-time friendly floating music hint (clears mobile sticky pill cleanly) */}
+            {/* Shown only if browser blocked initial autoplay until first tap */}
             <AnimatePresence>
-              {showMusicHint && !musicEnabled && (
+              {autoplayBlocked && !musicEnabled && (
                 <motion.button
                   type="button"
+                  data-music-toggle="true"
                   onClick={handleToggleMusic}
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   className="absolute top-[74px] right-0 z-50 whitespace-nowrap rounded-full border border-[#f3d78e] bg-[#134a31] px-3 py-1 text-xs font-bold text-[#fff2cc] shadow-xl lg:top-11"
                 >
-                  🔊 Tap for music
+                  🔊 Tap anywhere for music
                 </motion.button>
               )}
             </AnimatePresence>

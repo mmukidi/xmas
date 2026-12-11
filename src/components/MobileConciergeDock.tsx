@@ -58,11 +58,12 @@ export function MobileConciergeDock({
 
         <button
           type="button"
+          data-music-toggle="true"
           onClick={onToggleMusic}
           aria-label={
             musicEnabled
               ? "Mute background music"
-              : "Play Christmas background music"
+              : "Unmute background music"
           }
           className={`flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border transition active:scale-95 ${
             musicEnabled
