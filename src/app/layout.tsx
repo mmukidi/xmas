@@ -8,30 +8,30 @@ const ogImageUrl = `${siteUrl}/images/og-card.jpg`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: `Manu & Minu's ${EVENT_CONFIG.title} | Dec 25 Invitation & RSVP`,
-  description: `Join Manu & Minu on Friday, Dec 25 (3 PM – 11 PM) at 104 Corapeake Way, Apex, NC 27539 for kids games, family games, festive Veg & Non-Veg dinner & Christmas celebration!`,
+  title: `${EVENT_CONFIG.title} | Dec 25 Invitation & RSVP`,
+  description: `Open gifts at home, then celebrate Christmas at Manu & Minu's on Fri, Dec 25 (3–11 PM) at 104 Corapeake Way, Apex, NC 27539. Ugly sweaters encouraged (prizes!), games & feast!`,
   icons: {
     icon: assetPath("/icon.svg"),
     apple: assetPath("/icon.svg"),
   },
   openGraph: {
     type: "website",
-    title: `🎄 Manu & Minu's Christmas Party — Dec 25`,
-    description: `Friday, Dec 25 • 3:00 PM – 11:00 PM • 104 Corapeake Way, Apex, NC 27539. Kids games, family games, Veg & Non-Veg feast & celebration! Tap to RSVP.`,
-    siteName: `Manu & Minu's Christmas Party`,
+    title: `🎄 ${EVENT_CONFIG.title} — Fri, Dec 25`,
+    description: `Open gifts at home, then join us 3:00–11:00 PM at 104 Corapeake Way, Apex, NC! Ugly sweaters encouraged (prizes!), kids & family games, Veg & Non-Veg feast. RSVP by Dec 20.`,
+    siteName: EVENT_CONFIG.title,
     images: [
       {
         url: ogImageUrl,
-        width: 576,
-        height: 1024,
-        alt: "Manu & Minu's Christmas Party",
+        width: 1200,
+        height: 630,
+        alt: "Christmas at Manu & Minu's — Friday, Dec 25, 3–11 PM in Apex, NC",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `🎄 Manu & Minu's Christmas Party — Dec 25`,
-    description: `Friday, Dec 25 • 3 PM – 11 PM • 104 Corapeake Way, Apex, NC 27539. Tap to open & RSVP!`,
+    title: `🎄 ${EVENT_CONFIG.title} — Fri, Dec 25`,
+    description: `Fri, Dec 25 • 3–11 PM • 104 Corapeake Way, Apex, NC. Ugly sweaters, games & feast. Tap to RSVP by Dec 20!`,
     images: [ogImageUrl],
   },
 };

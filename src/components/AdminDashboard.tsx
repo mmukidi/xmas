@@ -166,7 +166,7 @@ export function AdminDashboard() {
     e.preventDefault();
     setAuthError(null);
     if (!unlockHost(pin)) {
-      setAuthError("Incorrect PIN. Default password is 2026.");
+      setAuthError("Incorrect Host PIN. Please try again.");
       return;
     }
     setAuthenticated(true);
@@ -268,12 +268,9 @@ export function AdminDashboard() {
                 autoFocus
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                placeholder="Enter PIN (default: 2026)"
+                placeholder="Enter Host PIN"
                 className="w-full rounded-xl border-2 border-slate-300 bg-slate-50 px-4 py-3 text-base font-medium text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#871124] focus:bg-white"
               />
-              <p className="mt-1.5 text-xs text-slate-500">
-                Default PIN is <strong className="text-slate-800">2026</strong>
-              </p>
             </div>
 
             {authError && (
@@ -695,7 +692,7 @@ export function AdminDashboard() {
                       <th className="px-3 py-3">Adults (Veg / Non-Veg)</th>
                       <th className="px-3 py-3">Kids (Veg / Non-Veg)</th>
                       <th className="px-3 py-3">Total</th>
-                      <th className="px-3 py-3">Note</th>
+                      <th className="px-3 py-3">Allergies &amp; Note</th>
                       <th className="px-3 py-3 text-right">Delete</th>
                     </tr>
                   </thead>
@@ -759,8 +756,13 @@ export function AdminDashboard() {
                         <td className="px-3 py-3.5 text-base font-extrabold text-slate-900">
                           {r.totalGuests}
                         </td>
-                        <td className="max-w-[220px] px-3 py-3.5 text-xs text-slate-700">
-                          {r.message || "—"}
+                        <td className="max-w-[240px] px-3 py-3.5 text-xs text-slate-700">
+                          {r.allergies && (
+                            <div className="mb-1 inline-block rounded bg-amber-100 px-2 py-0.5 font-bold text-amber-900">
+                              Allergies: {r.allergies}
+                            </div>
+                          )}
+                          <div>{r.message || (!r.allergies ? "—" : "")}</div>
                         </td>
                         <td className="px-3 py-3.5 text-right">
                           <button

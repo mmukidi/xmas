@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Music, Sparkles, VolumeX } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { MapPin, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { EVENT_CONFIG, formatGuestSlugToName } from "@/config/event";
 import { logInviteVisit } from "@/lib/client-rsvp";
 import { AmbientMusic } from "./AmbientMusic";
@@ -10,6 +11,7 @@ import { MobileConciergeDock } from "./MobileConciergeDock";
 import { PinnedTheaterStage } from "./PinnedTheaterStage";
 import { ScrollProgressThread } from "./ScrollDepthLayers";
 import { SmoothScrollProvider } from "./SmoothScrollProvider";
+import { SparkleTrailCanvas } from "./SparkleTrailCanvas";
 import { StarlightParticlesCanvas } from "./StarlightParticlesCanvas";
 
 export function InvitationExperience() {
@@ -17,6 +19,7 @@ export function InvitationExperience() {
   const [fireworksEnabled, setFireworksEnabled] = useState(true);
   const [fireworksBurst, setFireworksBurst] = useState(0);
   const [musicEnabled, setMusicEnabled] = useState(false);
+  const [showMusicHint, setShowMusicHint] = useState(true);
   const [jumpToRsvpSignal, setJumpToRsvpSignal] = useState(0);
 
   const triggerCelebration = useCallback(() => {
@@ -28,6 +31,11 @@ export function InvitationExperience() {
     setJumpToRsvpSignal((n) => n + 1);
   }, []);
 
+  const handleToggleMusic = useCallback(() => {
+    setMusicEnabled((v) => !v);
+    setShowMusicHint(false);
+  }, []);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const toParam = params.get("to") || params.get("guest");
@@ -37,42 +45,54 @@ export function InvitationExperience() {
       if (cleaned) {
         formatted = cleaned;
         setGuestName(cleaned);
-        document.title = `For ${cleaned} — Manu & Minu's Christmas Party`;
+        document.title = `For ${cleaned} — ${EVENT_CONFIG.title}`;
       }
     }
     logInviteVisit(formatted);
+
+    // Auto-dismiss first-time music hint after 6.5s
+    const hintTimer = window.setTimeout(() => setShowMusicHint(false), 6500);
+    return () => window.clearTimeout(hintTimer);
   }, []);
 
   return (
     <div className="relative min-h-screen">
       <SmoothScrollProvider />
       <ScrollProgressThread />
+
+      {/* Background Ambient Layers (Strictly BEHIND Manu & Minu's faces!) */}
       <StarlightParticlesCanvas enabled={true} />
       <FestiveFireworksCanvas
         enabled={fireworksEnabled}
         burstTrigger={fireworksBurst}
       />
+      <SparkleTrailCanvas />
       <AmbientMusic playing={musicEnabled} />
 
-      {/* Festive 60% Red + 30% Green + 10% Gold Top Header */}
-      <header className="fixed top-0 right-0 left-0 z-40 border-b border-[#f3d78e]/25 bg-gradient-to-r from-[#4b0815]/90 via-[#5c0a19]/85 to-[#0e3825]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-3.5 py-2 sm:px-6 sm:py-2.5">
-          <div className="flex items-center gap-2">
-            <span className="font-serif-display text-base font-bold tracking-wide text-[#fff2cc] sm:text-lg">
-              ✦ Manu &amp; Minu&apos;s Christmas
+      {/* Top Header Bar */}
+      <header className="fixed top-0 right-0 left-0 z-40 border-b border-[#f3d78e]/25 bg-gradient-to-r from-[#4b0815]/94 via-[#5c0a19]/92 to-[#0e3825]/94 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6 sm:py-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="truncate font-serif-display text-base font-bold tracking-wide text-[#fff2cc] sm:text-lg">
+              ✦ {EVENT_CONFIG.title}
             </span>
-            {guestName && (
-              <span className="hidden rounded-full border border-[#f3d78e]/40 bg-[#134a31]/85 px-3 py-0.5 text-[11px] font-medium text-[#fff2cc] md:inline-flex">
-                For {guestName}
-              </span>
-            )}
+            {/* Desktop Always-Visible Sticky Party Details Pill */}
+            <a
+              href={EVENT_CONFIG.venue.googleMapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden items-center gap-1.5 rounded-full border border-[#f3d78e]/45 bg-[#134a31]/90 px-3 py-1 text-xs font-bold text-[#fff2cc] transition hover:bg-[#196140] lg:inline-flex"
+            >
+              <MapPin className="h-3.5 w-3.5 text-[#f3d78e]" />
+              {EVENT_CONFIG.shortDatePill}
+            </a>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={handleJumpToRsvp}
-              className="inline-flex min-h-[34px] items-center rounded-full bg-gradient-to-r from-[#c69638] via-[#fff0be] to-[#d6ad52] px-3.5 py-1 text-[11px] font-bold tracking-[0.12em] text-[#2b050b] uppercase shadow-sm transition hover:brightness-105"
+              className="inline-flex min-h-[34px] items-center rounded-full bg-gradient-to-r from-[#c69638] via-[#fff0be] to-[#d6ad52] px-3.5 py-1 text-xs font-extrabold tracking-wider text-[#2b050b] uppercase shadow-sm transition hover:brightness-105"
             >
               RSVP
             </button>
@@ -84,10 +104,10 @@ export function InvitationExperience() {
               aria-label={
                 fireworksEnabled ? "Pause fireworks" : "Enable fireworks"
               }
-              className={`inline-flex min-h-[34px] items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition sm:px-3 ${
+              className={`inline-flex min-h-[34px] items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
                 fireworksEnabled
                   ? "border-[#f3d78e]/55 bg-[#7a0f22]/90 text-[#fff2cc]"
-                  : "border-white/15 bg-white/5 text-[#dfb8bf]"
+                  : "border-white/20 bg-white/10 text-white/75"
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -96,37 +116,60 @@ export function InvitationExperience() {
 
             <button
               type="button"
-              onClick={() => setMusicEnabled((v) => !v)}
-              title={
-                musicEnabled
-                  ? "Mute Jingle Bells piano"
-                  : "Play Jingle Bells piano"
-              }
+              onClick={handleToggleMusic}
+              title={musicEnabled ? "Mute music" : "Tap for Jingle Bells music"}
               aria-label={
-                musicEnabled
-                  ? "Mute Jingle Bells piano"
-                  : "Play Jingle Bells piano"
+                musicEnabled ? "Mute music" : "Tap for Jingle Bells music"
               }
-              className={`inline-flex min-h-[34px] items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition sm:px-3 ${
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition sm:px-3 ${
                 musicEnabled
-                  ? "border-[#fff2cc]/75 bg-[#134a31] text-[#fff2cc] shadow-sm"
-                  : "border-[#f3d78e]/40 bg-[#134a31]/65 text-[#fff2cc] hover:bg-[#134a31]"
+                  ? "border-[#fff2cc]/80 bg-[#134a31] text-[#fff2cc] shadow-sm"
+                  : "border-[#f3d78e]/50 bg-[#134a31]/75 text-[#fff2cc] hover:bg-[#134a31]"
               }`}
             >
               {musicEnabled ? (
-                <Music className="h-3.5 w-3.5 animate-pulse" />
+                <Volume2 className="h-4 w-4 animate-pulse" />
               ) : (
-                <VolumeX className="h-3.5 w-3.5" />
+                <VolumeX className="h-4 w-4" />
               )}
               <span className="hidden sm:inline">
-                {musicEnabled ? "Jingle Bells On" : "Jingle Bells"}
+                {musicEnabled ? "Music On" : "Music"}
               </span>
             </button>
+
+            {/* First-time friendly floating music hint (clears mobile sticky pill cleanly) */}
+            <AnimatePresence>
+              {showMusicHint && !musicEnabled && (
+                <motion.button
+                  type="button"
+                  onClick={handleToggleMusic}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="absolute top-[74px] right-0 z-50 whitespace-nowrap rounded-full border border-[#f3d78e] bg-[#134a31] px-3 py-1 text-xs font-bold text-[#fff2cc] shadow-xl lg:top-11"
+                >
+                  🔊 Tap for music
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </header>
 
-      {/* Main Still-Page 4-Scene Experience — Ends Cleanly ON RSVP (Zero Scroll Past RSVP!) */}
+      {/* Always-Visible Sticky Party Details Pill on Mobile & Tablet */}
+      <div className="fixed top-[50px] left-1/2 z-35 -translate-x-1/2 lg:hidden">
+        <a
+          href={EVENT_CONFIG.venue.googleMapsUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#f3d78e]/55 bg-[#2a040b]/92 px-3.5 py-1 text-xs font-bold text-[#fff2cc] shadow-lg backdrop-blur-md"
+        >
+          <MapPin className="h-3.5 w-3.5 text-[#f3d78e]" />
+          {EVENT_CONFIG.shortDatePill}
+        </a>
+      </div>
+
+      {/* Main Pinned Still-Page Experience */}
       <main className="relative z-20">
         <PinnedTheaterStage
           guestName={guestName}
@@ -138,7 +181,7 @@ export function InvitationExperience() {
       {/* WhatsApp-Native Liquid Glass Floating Mobile Dock */}
       <MobileConciergeDock
         musicEnabled={musicEnabled}
-        onToggleMusic={() => setMusicEnabled((v) => !v)}
+        onToggleMusic={handleToggleMusic}
         onJumpToRsvp={handleJumpToRsvp}
       />
     </div>

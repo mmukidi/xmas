@@ -5,16 +5,23 @@ export interface ScheduleItem {
   badge: string;
 }
 
+export interface PracticalDetail {
+  label: string;
+  value: string;
+}
+
 export interface EventConfig {
   title: string;
   subtitle: string;
   hosts: string;
   greetingHeading: string;
+  uglySweaterHook: string;
   greetingParagraphs: string[];
   closingLine: string;
   dateIso: string;
   endDateIso: string;
   dateDisplay: string;
+  shortDatePill: string;
   timeDisplay: string;
   rsvpDeadline: string;
   venue: {
@@ -25,24 +32,28 @@ export interface EventConfig {
     googleMapsUrl: string;
     appleMapsUrl: string;
   };
+  practicalDetails: PracticalDetail[];
   schedule: ScheduleItem[];
   calendarDescription: string;
   whatsappTemplate: string;
 }
 
 export const EVENT_CONFIG: EventConfig = {
-  title: "Christmas Celebration",
-  subtitle: "Joy, Games, Feast & Warm Holiday Fellowship",
+  title: "Christmas at Manu & Minu's",
+  subtitle: "Ugly Sweaters, Games, Feast & Warm Holiday Cheer",
   hosts: "Manu & Minu",
-  greetingHeading: "Glory, Peace & Warmest Christmas Wishes",
+  greetingHeading: "Open Gifts at Home, Then Celebrate With Us at 3!",
+  uglySweaterHook:
+    "Ugly Christmas sweaters strongly encouraged — best sweater wins a prize (kids & adults)!",
   greetingParagraphs: [
-    "Under the light of the Christmas Star, we celebrate the season of humble love, peace, and gratitude—opening our doors and our hearts to share the joy of Christmas with the people we treasure most.",
-    "Come spend Christmas Day with us! We'll kick off the afternoon with joyful kids' games and lively family challenges, gather around a delicious Veg & Non-Veg holiday feast, and celebrate with music, warmth, and laughter all evening long.",
+    "Open gifts at home in the morning, then come celebrate Christmas Day with us starting at 3:00 PM! Our doors are wide open for an afternoon and evening filled with laughter, warmth, and the true joy of Christmas together.",
+    "Break out your best ugly Christmas sweater for our prize contest, jump into kids' and family games, and enjoy a hearty Veg & Non-Veg holiday feast with great music until 11 PM.",
   ],
-  closingLine: "With love, blessings & Christmas joy,",
+  closingLine: "Can't wait to celebrate with you,",
   dateIso: "2026-12-25T15:00:00-05:00",
   endDateIso: "2026-12-25T23:00:00-05:00",
   dateDisplay: "Friday, December 25, 2026",
+  shortDatePill: "Fri Dec 25 · 3–11 PM · Apex",
   timeDisplay: "3:00 PM – 11:00 PM EST",
   rsvpDeadline: "December 20, 2026",
   venue: {
@@ -55,40 +66,58 @@ export const EVENT_CONFIG: EventConfig = {
     appleMapsUrl:
       "https://maps.apple.com/?address=104+Corapeake+Way,+Apex,+NC+27539",
   },
+  practicalDetails: [
+    { label: "RSVP By", value: "Sunday, Dec 20, 2026" },
+    {
+      label: "Dress Code",
+      value: "Ugly Christmas Sweaters & Festive Cozy (Prize for best sweater!)",
+    },
+    { label: "Setting", value: "Cozy Indoors (warm living & dining spaces)" },
+    { label: "Parking", value: "Free driveway & street parking on Corapeake Way" },
+    { label: "Kids Games", value: "All ages welcome (toddlers through teens)" },
+    {
+      label: "What to Bring",
+      value: "Just yourselves & holiday cheer — food & drinks are on us!",
+    },
+    {
+      label: "Gift Exchange",
+      value: "Optional $20 wrapped White Elephant / Ornament Swap",
+    },
+  ],
   schedule: [
     {
       time: "3:00 PM",
-      badge: "Kids Fun",
-      title: "Kids Christmas Games & Activities",
+      badge: "Kids • All Ages",
+      title: "Kids Christmas Games & Sweater Parade",
       description:
-        "Holiday treasure hunt, festive party games, giggles & prizes to kick off Christmas afternoon!",
+        "Holiday treasure hunt, crafts, giggles, and our kids' ugly-sweater mini parade with prizes!",
     },
     {
       time: "4:30 PM",
-      badge: "All Ages",
-      title: "Family Games & Holiday Challenges",
+      badge: "Family Fun",
+      title: "Family Games & Best Sweater Contest",
       description:
-        "Lively team challenges, Christmas trivia & laugh-out-loud family games for everyone.",
+        "Lively team games, Christmas trivia, and crowning the Best Ugly Sweater winners!",
     },
     {
       time: "6:30 PM",
       badge: "Feast",
       title: "Christmas Dinner (Veg & Non-Veg)",
       description:
-        "A generous festive spread with delicious vegetarian & non-vegetarian favorites and desserts.",
+        "A generous festive spread with delicious vegetarian & non-vegetarian mains and holiday desserts.",
     },
     {
       time: "8:30 PM",
-      badge: "Party",
-      title: "Music, Celebration & Hangout",
+      badge: "Celebrate",
+      title: "Optional Gift Swap, Music & Hangout",
       description:
-        "Festive tunes, dancing, warm conversations & Christmas cheer continuing until 11:00 PM!",
+        "Optional $20 gift exchange, festive music, dancing, and warm fellowship until 11:00 PM!",
     },
   ],
   calendarDescription:
-    "You're invited to Manu & Minu's Christmas Party! Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Kids games start at 3 PM, family games at 4:30 PM, followed by Veg & Non-Veg Christmas dinner & celebration!",
+    "Christmas at Manu & Minu's! Open gifts at home, then join us Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Ugly sweaters encouraged (prizes!). Cozy indoors, free driveway/street parking, kids games (all ages), family games, Veg & Non-Veg dinner & optional $20 gift swap.",
   whatsappTemplate:
-    "🎄✨ Merry Christmas, {guest}! Manu & Minu warmly invite you and your family to our Christmas Party on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539. Open our wooden Christmas doors & RSVP here: {link}",
+    "🎄✨ Merry Christmas, {guest}! Open gifts at home, then come celebrate Christmas at Manu & Minu's on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539! Ugly sweaters encouraged (best sweater wins a prize!). Open your invitation & RSVP by Dec 20: {link}",
 };
 
 export function getSiteUrl(): string {

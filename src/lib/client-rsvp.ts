@@ -13,7 +13,7 @@ const ADMIN_SESSION_KEY = "xmas_host_unlocked_v1";
 const SHEETS_WEBHOOK_URL =
   process.env.NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL || "";
 const SHEETS_SECRET = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_SECRET || "";
-const HOST_PIN = process.env.NEXT_PUBLIC_HOST_PIN || "2026";
+const HOST_PIN = process.env.NEXT_PUBLIC_HOST_PIN || "3646";
 
 function generateId(prefix: string): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -420,13 +420,14 @@ function triggerCsvDownload(filename: string, csv: string): void {
 export function downloadRsvpsCsv(records: RsvpRecord[]): void {
   const headers = [
     "Name",
-    "Contact",
+    "Phone / Email",
     "Coming?",
     "Adults Veg",
     "Adults Non-Veg",
     "Kids Veg",
     "Kids Non-Veg",
     "Total Guests",
+    "Food Allergies",
     "Message",
     "Invited As",
     "Updated At",
@@ -441,6 +442,7 @@ export function downloadRsvpsCsv(records: RsvpRecord[]): void {
       r.kidsVeg,
       r.kidsNonVeg,
       r.totalGuests,
+      r.allergies || "",
       r.message,
       r.invitedAs,
       r.updatedAt,

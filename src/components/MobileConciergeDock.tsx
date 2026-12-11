@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRing, MapPin, Music, Sparkles, VolumeX } from "lucide-react";
+import { BellRing, MapPin, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { EVENT_CONFIG } from "@/config/event";
 import { downloadIcsFile } from "@/lib/calendar";
 
@@ -71,7 +71,7 @@ export function MobileConciergeDock({
           }`}
         >
           {musicEnabled ? (
-            <Music className="h-4 w-4 animate-pulse" />
+            <Volume2 className="h-4 w-4 animate-pulse" />
           ) : (
             <VolumeX className="h-4 w-4" />
           )}

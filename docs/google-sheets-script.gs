@@ -25,6 +25,7 @@ var RSVP_HEADERS = [
   "kidsVeg",
   "kidsNonVeg",
   "totalGuests",
+  "allergies",
   "message",
   "invitedAs",
   "createdAt",
@@ -81,10 +82,11 @@ function readRsvps_() {
       kidsVeg: Number(row[6] || 0),
       kidsNonVeg: Number(row[7] || 0),
       totalGuests: Number(row[8] || 0),
-      message: String(row[9] || ""),
-      invitedAs: String(row[10] || ""),
-      createdAt: String(row[11] || ""),
-      updatedAt: String(row[12] || ""),
+      allergies: String(row[9] || ""),
+      message: String(row[10] || ""),
+      invitedAs: String(row[11] || ""),
+      createdAt: String(row[12] || ""),
+      updatedAt: String(row[13] || ""),
     });
   }
   return records;
@@ -168,7 +170,7 @@ function doPost(e) {
       if (rowKey === matchKey) {
         existingRow = j + 1;
         existingId = String(values[j][0]);
-        existingCreatedAt = String(values[j][11]);
+        existingCreatedAt = String(values[j][12]);
         break;
       }
     }
@@ -183,6 +185,7 @@ function doPost(e) {
       kidsVeg: Number(rec.kidsVeg || 0),
       kidsNonVeg: Number(rec.kidsNonVeg || 0),
       totalGuests: Number(rec.totalGuests || 0),
+      allergies: rec.allergies || "",
       message: rec.message || "",
       invitedAs: rec.invitedAs || "",
       createdAt: existingCreatedAt,
@@ -199,6 +202,7 @@ function doPost(e) {
       finalRecord.kidsVeg,
       finalRecord.kidsNonVeg,
       finalRecord.totalGuests,
+      finalRecord.allergies,
       finalRecord.message,
       finalRecord.invitedAs,
       finalRecord.createdAt,

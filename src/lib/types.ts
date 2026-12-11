@@ -8,14 +8,19 @@ export const rsvpInputSchema = z
     name: z
       .string()
       .trim()
-      .min(2, "Please enter your name")
+      .min(2, "Please enter your name or family name")
       .max(100, "Name is too long"),
-    contact: z.string().trim().max(140).optional().default(""),
+    contact: z
+      .string()
+      .trim()
+      .min(7, "Please enter a phone number or email so we can send reminders")
+      .max(140),
     status: rsvpStatusSchema,
     adultsVeg: z.coerce.number().int().min(0).max(15).default(0),
     adultsNonVeg: z.coerce.number().int().min(0).max(15).default(0),
     kidsVeg: z.coerce.number().int().min(0).max(15).default(0),
     kidsNonVeg: z.coerce.number().int().min(0).max(15).default(0),
+    allergies: z.string().trim().max(240).optional().default(""),
     message: z.string().trim().max(400).optional().default(""),
     invitedAs: z.string().trim().max(100).optional().default(""),
   })
@@ -44,6 +49,7 @@ export const rsvpInputSchema = z
       adultsNonVeg,
       kidsVeg,
       kidsNonVeg,
+      allergies: isYes ? data.allergies : "",
       totalGuests: adultsVeg + adultsNonVeg + kidsVeg + kidsNonVeg,
     };
   });
