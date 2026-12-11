@@ -37,6 +37,11 @@ export function InvitationExperience() {
     musicRef.current?.toggle();
   }, []);
 
+  const handleStartMusicOnDoor = useCallback(() => {
+    setAutoplayBlocked(false);
+    musicRef.current?.startIfNotMuted();
+  }, []);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const toParam = params.get("to") || params.get("guest");
@@ -181,6 +186,7 @@ export function InvitationExperience() {
         <PinnedTheaterStage
           guestName={guestName}
           onYesCelebrate={triggerCelebration}
+          onStartMusic={handleStartMusicOnDoor}
           jumpToRsvpSignal={jumpToRsvpSignal}
         />
       </main>

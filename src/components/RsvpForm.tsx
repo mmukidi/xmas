@@ -221,11 +221,19 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
             className="space-y-3"
           >
             <div className="text-center">
+              {defaultGuestName && (
+                <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#d6ad52] bg-gradient-to-r from-[#871124] to-[#134a31] px-3.5 py-0.5 text-[11px] font-bold tracking-[0.16em] text-[#fff2cc] uppercase shadow-sm">
+                  <Sparkles className="h-3 w-3 text-[#f3d78e]" />
+                  Personal RSVP For {defaultGuestName}
+                </p>
+              )}
               <p className="text-xs font-bold tracking-[0.18em] text-[#134a31] uppercase">
                 Please RSVP by {EVENT_CONFIG.rsvpDeadline}
               </p>
               <h2 className="font-serif-display mt-0.5 text-2xl font-bold text-[#6e0d1e] sm:text-3xl">
-                Can You Join Us on Dec 25?
+                {defaultGuestName
+                  ? `Can You Join Us, ${defaultGuestName}?`
+                  : "Can You Join Us on Dec 25?"}
               </h2>
             </div>
 

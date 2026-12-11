@@ -16,6 +16,10 @@ export interface EventConfig {
   hosts: string;
   greetingHeading: string;
   partyHighlight: string;
+  bibleVerse: {
+    text: string;
+    reference: string;
+  };
   greetingParagraphs: string[];
   closingLine: string;
   dateIso: string;
@@ -40,13 +44,17 @@ export interface EventConfig {
 
 export const EVENT_CONFIG: EventConfig = {
   title: "Christmas at Manu & Minu's",
-  subtitle: "Games, Festive Dinner, Wine & Drinks & Holiday Cheer",
+  subtitle: "Family, Friends, Kids & Family Games, Feast, Drinks & Dance Music",
   hosts: "Manu & Minu",
-  greetingHeading: "Open Gifts at Home, Then Celebrate With Us at 3!",
-  partyHighlight: "Kids & Family Games • Veg & Non-Veg Dinner • Wine & Drinks • Music",
+  greetingHeading: "Gathering Together With Family & Friends",
+  partyHighlight: "Kids & Family Games • Veg & Non-Veg Food • Wine & Drinks • Dance Music",
+  bibleVerse: {
+    text: "“Behold, I bring you good tidings of great joy, which shall be to all people… Glory to God in the highest, and on earth peace, goodwill toward men.”",
+    reference: "Luke 2:10, 14",
+  },
   greetingParagraphs: [
-    "Open gifts at home in the morning, then come celebrate Christmas Day with us starting at 3:00 PM! Under the light of the Christmas Star, we open our doors and our hearts to share the warmth, peace, and joy of Christmas with the people we treasure most.",
-    "We'll kick off the afternoon with joyful kids' games and lively family games for everyone, raise a glass with holiday wine, cocktails & warm drinks, gather around a delicious Veg & Non-Veg Christmas feast, and celebrate with music until 11:00 PM.",
+    "Christmas is all about gathering together with the family and friends who fill our lives with warmth, laughter, and love. Come join us at our home on Christmas Day for a joyful afternoon and evening of celebration together!",
+    "We are planning an unforgettable Christmas party with fun kids' games, lively family games for everyone, a generous Veg & Non-Veg feast, festive wine & drinks, and great dance music all evening long.",
   ],
   closingLine: "With love, blessings & Christmas joy,",
   dateIso: "2026-12-25T15:00:00-05:00",
@@ -67,56 +75,49 @@ export const EVENT_CONFIG: EventConfig = {
   },
   practicalDetails: [
     { label: "RSVP By", value: "Sunday, Dec 20, 2026" },
-    {
-      label: "Dress Code",
-      value: "Festive Red or Emerald Green — cozy sweaters, holiday dresses & warm Christmas colors",
-    },
+    { label: "Dress Code", value: "Red or Green — festive sweaters, dresses & holiday colors" },
     { label: "Setting", value: "Cozy Indoors (warm living & dining spaces)" },
     { label: "Parking", value: "Free driveway & street parking on Corapeake Way" },
     { label: "Kids Games", value: "All ages welcome (toddlers through teens)" },
     {
-      label: "What to Bring",
-      value: "Just yourselves & holiday cheer — food & drinks are on us!",
-    },
-    {
-      label: "Gift Exchange",
-      value: "Optional $20 wrapped White Elephant / Ornament Swap",
+      label: "Food & Drinks",
+      value: "Veg & Non-Veg feast, wine, holiday drinks & desserts — all on us!",
     },
   ],
   schedule: [
     {
       time: "3:00 PM",
       badge: "Kids • All Ages",
-      title: "Kids Christmas Games & Activities",
+      title: "Kids Games & Festive Fun",
       description:
-        "Holiday treasure hunt, festive crafts, giggles, and fun prizes to kick off Christmas afternoon!",
+        "Holiday treasure hunt, fun party activities, giggles, and exciting prizes to kick off Christmas afternoon!",
     },
     {
       time: "4:30 PM",
       badge: "Family Fun",
       title: "Family Games & Holiday Challenges",
       description:
-        "Lively team challenges, Christmas trivia, and laugh-out-loud family games for everyone.",
+        "Lively team games, Christmas trivia, and laugh-out-loud family challenges for everyone.",
     },
     {
       time: "6:30 PM",
-      badge: "Feast & Drinks",
-      title: "Christmas Dinner, Wine & Holiday Drinks",
+      badge: "Food & Drinks",
+      title: "Veg & Non-Veg Dinner, Wine & Drinks",
       description:
-        "A generous Veg & Non-Veg holiday spread paired with festive wine, cocktails, sparkling cider & desserts.",
+        "A generous holiday feast with delicious vegetarian & non-vegetarian favorites, wine, festive drinks & desserts.",
     },
     {
       time: "8:30 PM",
-      badge: "Celebrate",
-      title: "Optional Gift Swap, Music & Hangout",
+      badge: "Dance & Cheer",
+      title: "Dance Music, Songs & Celebration",
       description:
-        "Optional $20 gift exchange, festive music, dancing, and warm fellowship until 11:00 PM!",
+        "Turn up the dance music, holiday beats, warm conversations, and Christmas cheer until 11:00 PM!",
     },
   ],
   calendarDescription:
-    "Christmas at Manu & Minu's! Open gifts at home, then join us Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Cozy indoors, free driveway/street parking, kids games (all ages), family games, Veg & Non-Veg dinner & optional $20 gift swap.",
+    "Christmas at Manu & Minu's! Join family and friends on Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Kids games, family games, Veg & Non-Veg dinner, wine & holiday drinks, and dance music! Dress code: Red, Green, or festive sweaters.",
   whatsappTemplate:
-    "🎄✨ Merry Christmas, {guest}! Open gifts at home, then come celebrate Christmas at Manu & Minu's on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539! Join us for kids & family games, a festive Veg & Non-Veg feast, and holiday cheer. Open your invitation & RSVP by Dec 20: {link}",
+    "🎄✨ Merry Christmas, {guest}! Manu & Minu warmly invite you and your family to celebrate Christmas Day with us on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539! Join us for kids & family games, Veg & Non-Veg food, wine & drinks, and dance music. Open your personal invitation & RSVP by Dec 20: {link}",
 };
 
 export function getSiteUrl(): string {

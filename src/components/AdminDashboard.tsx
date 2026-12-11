@@ -1053,8 +1053,17 @@ export function AdminDashboard() {
                         >
                           {copiedKey === `${key}-msg`
                             ? "Copied!"
-                            : "WhatsApp Text"}
+                            : "Copy Text"}
                         </button>
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(msg)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#25d366] px-2.5 py-1 text-xs font-bold text-slate-950"
+                        >
+                          <MessageCircle className="h-3 w-3" />
+                          WhatsApp
+                        </a>
                       </div>
                     </div>
                   );

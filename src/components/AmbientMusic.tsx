@@ -11,6 +11,7 @@ import { assetPath } from "@/lib/assets";
 
 export interface AmbientMusicHandle {
   play: () => void;
+  startIfNotMuted: () => void;
   pause: () => void;
   toggle: () => void;
 }
@@ -174,6 +175,14 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
       attemptPlay(true);
     }, [attemptPlay]);
 
+    const startIfNotMuted = useCallback(() => {
+      if (userMutedRef.current) return;
+      const audio = audioRef.current;
+      if (audio && audio.paused) {
+        attemptPlay(true);
+      }
+    }, [attemptPlay]);
+
     const pause = useCallback(() => {
       userMutedRef.current = true;
       clearFade();
@@ -198,10 +207,11 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
       ref,
       () => ({
         play,
+        startIfNotMuted,
         pause,
         toggle,
       }),
-      [pause, play, toggle]
+      [pause, play, startIfNotMuted, toggle]
     );
 
     // Default ON: attempt autoplay immediately on mount, and if browser blocks it,
@@ -224,12 +234,20 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
         if (audio && audio.paused) {
           attemptPlay(true);
         }
-        removeListeners();
+        // Only remove listeners once playback is no longer paused (wheel/scroll may be
+        // ignored by strict mobile browsers until a tap, so keep listeners armed if still paused)
+        window.setTimeout(() => {
+          if (audioRef.current && !audioRef.current.paused) {
+            removeListeners();
+          }
+        }, 250);
       };
 
       const removeListeners = () => {
         window.removeEventListener("pointerdown", handleFirstInteraction, true);
         window.removeEventListener("touchstart", handleFirstInteraction, true);
+        window.removeEventListener("click", handleFirstInteraction, true);
+        window.removeEventListener("wheel", handleFirstInteraction, true);
         window.removeEventListener("keydown", handleFirstInteraction, true);
       };
 
@@ -238,6 +256,14 @@ export const AmbientMusic = forwardRef<AmbientMusicHandle, AmbientMusicProps>(
         passive: true,
       });
       window.addEventListener("touchstart", handleFirstInteraction, {
+        capture: true,
+        passive: true,
+      });
+      window.addEventListener("click", handleFirstInteraction, {
+        capture: true,
+        passive: true,
+      });
+      window.addEventListener("wheel", handleFirstInteraction, {
         capture: true,
         passive: true,
       });
