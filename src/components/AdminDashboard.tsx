@@ -9,6 +9,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Leaf,
   Link2,
   Loader2,
   Lock,
@@ -20,6 +21,7 @@ import {
   Sparkles,
   Trash2,
   Users,
+  Utensils,
 } from "lucide-react";
 import { EVENT_CONFIG, formatNameToSlug } from "@/config/event";
 import { BASE_PATH } from "@/lib/assets";
@@ -35,7 +37,7 @@ import {
 import type { RsvpRecord, RsvpStats } from "@/lib/types";
 
 type ActiveTab = "guests" | "share";
-type StatusFilter = "all" | "attending" | "declined";
+type StatusFilter = "all" | "yes" | "no";
 
 export function AdminDashboard() {
   const [authenticated, setAuthenticated] = useState(false);
@@ -114,7 +116,7 @@ export function AdminDashboard() {
     QRCode.toDataURL(singleInviteUrl, {
       width: 280,
       margin: 2,
-      color: { dark: "#5c0d1c", light: "#fffaf2" },
+      color: { dark: "#6e0d1e", light: "#fffcf7" },
     })
       .then(setQrDataUrl)
       .catch(() => setQrDataUrl(""));
@@ -166,11 +168,7 @@ export function AdminDashboard() {
       if (!q) return true;
       return (
         r.name.toLowerCase().includes(q) ||
-        r.email.toLowerCase().includes(q) ||
-        r.guestNames.toLowerCase().includes(q) ||
-        r.dietary.some((d) => d.toLowerCase().includes(q)) ||
-        r.dietaryNotes.toLowerCase().includes(q) ||
-        r.songRequest.toLowerCase().includes(q) ||
+        r.contact.toLowerCase().includes(q) ||
         r.message.toLowerCase().includes(q)
       );
     });
@@ -188,50 +186,42 @@ export function AdminDashboard() {
   if (!authenticated) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        <div className="paper-card w-full max-w-md rounded-[26px] p-8 text-[#2c0911]">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#6b0f20] text-[#faecc8]">
+        <div className="paper-card w-full max-w-md rounded-[26px] p-8 text-[#2d0a12]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#871124] text-[#fff2cc]">
             <Lock className="h-5 w-5" />
           </div>
-          <p className="text-center text-[11px] font-semibold tracking-[0.22em] text-[#8a1529] uppercase">
-            Private Host Area
+          <p className="text-center text-[11px] font-bold tracking-[0.22em] text-[#134a31] uppercase">
+            Manu &amp; Minu Host Area
           </p>
-          <h1 className="font-serif-display mt-1 text-center text-3xl font-semibold text-[#3f0713]">
-            Host RSVP Dashboard
+          <h1 className="font-serif-display mt-1 text-center text-3xl font-bold text-[#6e0d1e]">
+            Party RSVP Dashboard
           </h1>
-          <p className="mt-2 text-center text-xs leading-relaxed text-[#55685f]">
-            Enter your host PIN to view guest responses, dietary notes, and
-            generate personalized WhatsApp invite links &amp; QR codes.
+          <p className="mt-2 text-center text-xs leading-relaxed text-[#5c2c35]">
+            Enter your host PIN to view Adults &amp; Kids Veg / Non-Veg counts
+            and generate personalized WhatsApp links &amp; QR codes.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            <div>
-              <label
-                htmlFor="host-pin"
-                className="mb-1.5 block text-xs font-semibold tracking-wider text-[#3a4f45] uppercase"
-              >
-                Host PIN
-              </label>
-              <input
-                id="host-pin"
-                type="password"
-                required
-                autoFocus
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                placeholder="Enter PIN (default: 2026)"
-                className="w-full rounded-xl border border-[#d7c8ad] bg-[#fffdf8] px-4 py-3 text-base text-[#10241b] outline-none focus:border-[#0e291e] focus:ring-2 focus:ring-[#0e291e]/15 sm:text-sm"
-              />
-            </div>
+            <input
+              type="password"
+              required
+              autoFocus
+              aria-label="Host PIN"
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+              placeholder="Enter PIN (default: 2026)"
+              className="w-full rounded-xl border border-[#d7c6ae] bg-white px-4 py-3 text-base text-[#2b0710] outline-none focus:border-[#871124] sm:text-sm"
+            />
 
             {authError && (
-              <p className="rounded-xl border border-[#b9444e]/40 bg-[#fdf0f1] px-3.5 py-2.5 text-xs text-[#842029]">
+              <p className="rounded-xl border border-[#a8162a]/40 bg-[#fdf0f1] px-3.5 py-2.5 text-xs text-[#871124]">
                 {authError}
               </p>
             )}
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#6b0f20] px-5 py-3.5 text-sm font-semibold text-[#fffaf2] transition hover:bg-[#8a1529]"
+              className="flex w-full items-center justify-center rounded-full bg-gradient-to-r from-[#7d0f21] to-[#a6172d] px-5 py-3.5 text-sm font-bold text-[#fffaf2] shadow-md transition hover:brightness-110"
             >
               Unlock Dashboard
             </button>
@@ -240,10 +230,10 @@ export function AdminDashboard() {
           <div className="mt-6 text-center">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5a6d64] hover:text-[#0e291e]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#134a31] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Return to Christmas Invitation
+              Return to Invitation
             </Link>
           </div>
         </div>
@@ -254,29 +244,29 @@ export function AdminDashboard() {
   return (
     <div className="min-h-screen px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
-        {/* Top Navigation */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#ebd197]/30 bg-[#2b060e]/90 px-6 py-4 backdrop-blur-md">
+        {/* Top Header */}
+        <header className="glass-red flex flex-wrap items-center justify-between gap-4 rounded-2xl px-6 py-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.2em] text-[#ebd197] uppercase">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.2em] text-[#f3d78e] uppercase">
                 <Sparkles className="h-3.5 w-3.5" />
-                Host Dashboard
+                Manu &amp; Minu Host Dashboard
               </span>
               {stats?.backend && (
-                <span className="rounded-full border border-[#d6b267]/35 bg-[#153a2b] px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#f3dfb0] uppercase">
+                <span className="rounded-full bg-[#134a31] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#fff2cc] uppercase">
                   {stats.backend}
                 </span>
               )}
             </div>
-            <h1 className="font-serif-display mt-0.5 text-2xl font-semibold text-[#fcf9f2] sm:text-3xl">
-              {EVENT_CONFIG.title}
+            <h1 className="font-serif-display mt-0.5 text-2xl font-semibold text-[#fffaf2] sm:text-3xl">
+              Dec 25 Christmas Party • Catering &amp; Guest Tracker
             </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-[#d7e3dd] transition hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-medium text-[#fffaf2] transition hover:bg-white/20"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               View Invite
@@ -285,7 +275,7 @@ export function AdminDashboard() {
               type="button"
               onClick={fetchRsvps}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d6b267]/35 bg-[#153a2b] px-3.5 py-2 text-xs font-medium text-[#f5e3ba] transition hover:bg-[#1c4a37]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#f3d78e]/45 bg-[#134a31] px-3.5 py-2 text-xs font-semibold text-[#fff2cc] transition hover:bg-[#196140]"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -295,7 +285,7 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={() => downloadRsvpsCsv(records)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#d6b267] px-4 py-2 text-xs font-semibold text-[#0b1f17] transition hover:bg-[#e5c47c]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#c69638] to-[#f3d78e] px-4 py-2 text-xs font-bold text-[#2b050b]"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
@@ -303,7 +293,7 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-[#c5d4cc] transition hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-medium text-[#f2d6db]"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign Out
@@ -311,62 +301,57 @@ export function AdminDashboard() {
           </div>
         </header>
 
-        {/* Live Metrics */}
+        {/* Exact Adults & Kids Veg / Non-Veg Catering Summary */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-[#ebd197]/35 bg-[#380812]/90 p-5">
-            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#ebd197] uppercase">
-              Total Headcount
+          <div className="glass-red rounded-2xl p-5">
+            <p className="text-[11px] font-bold tracking-[0.18em] text-[#f3d78e] uppercase">
+              Total Guests Coming
             </p>
-            <p className="font-serif-display mt-2 text-4xl font-semibold text-[#fcf9f2]">
+            <p className="font-serif-display mt-1.5 text-4xl font-bold text-[#fffaf2]">
               {stats?.totalHeadcount ?? 0}
             </p>
-            <p className="mt-1 text-xs text-[#a5bbb0]">
-              Confirmed guests attending
+            <p className="mt-1 text-xs text-[#f5d8dc]">
+              {stats?.totalAdults ?? 0} Adults • {stats?.totalKids ?? 0} Kids
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#ebd197]/22 bg-[#28050d]/85 p-5">
-            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#a5bbb0] uppercase">
-              Accepted Parties
+          <div className="glass-green rounded-2xl p-5">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.18em] text-[#a7f3d0] uppercase">
+              <Leaf className="h-3.5 w-3.5" />
+              Total Vegetarian
             </p>
-            <p className="font-serif-display mt-2 text-4xl font-semibold text-[#90e0b2]">
-              {stats?.attendingResponses ?? 0}
+            <p className="font-serif-display mt-1.5 text-4xl font-bold text-[#fffaf2]">
+              {stats?.totalVeg ?? 0}
             </p>
-            <p className="mt-1 text-xs text-[#a5bbb0]">
-              Out of {stats?.totalResponses ?? 0} total replies
+            <p className="mt-1 text-xs text-[#d1fae5]">
+              {stats?.adultsVeg ?? 0} Adults Veg • {stats?.kidsVeg ?? 0} Kids Veg
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#ebd197]/22 bg-[#28050d]/85 p-5">
-            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#a5bbb0] uppercase">
-              Declined
+          <div className="glass-red rounded-2xl p-5">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.18em] text-[#fecdd3] uppercase">
+              <Utensils className="h-3.5 w-3.5" />
+              Total Non-Veg
             </p>
-            <p className="font-serif-display mt-2 text-4xl font-semibold text-[#f1a8ae]">
-              {stats?.declinedResponses ?? 0}
+            <p className="font-serif-display mt-1.5 text-4xl font-bold text-[#fffaf2]">
+              {stats?.totalNonVeg ?? 0}
             </p>
-            <p className="mt-1 text-xs text-[#a5bbb0]">Sending holiday love</p>
+            <p className="mt-1 text-xs text-[#ffe4e6]">
+              {stats?.adultsNonVeg ?? 0} Adults Non-Veg •{" "}
+              {stats?.kidsNonVeg ?? 0} Kids Non-Veg
+            </p>
           </div>
 
-          <div className="rounded-2xl border border-[#ebd197]/22 bg-[#28050d]/85 p-5">
-            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#a5bbb0] uppercase">
-              Dietary Summary
+          <div className="glass-green rounded-2xl p-5">
+            <p className="text-[11px] font-bold tracking-[0.18em] text-[#f3d78e] uppercase">
+              RSVP Replies
             </p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {stats && Object.keys(stats.dietaryCounts).length > 0 ? (
-                Object.entries(stats.dietaryCounts).map(([label, count]) => (
-                  <span
-                    key={label}
-                    className="rounded-full border border-[#d6b267]/35 bg-[#153a2b] px-2.5 py-0.5 text-[11px] font-medium text-[#f5e3ba]"
-                  >
-                    {label}: {count}
-                  </span>
-                ))
-              ) : (
-                <span className="text-xs text-[#8ea59a]">
-                  No dietary tags yet
-                </span>
-              )}
-            </div>
+            <p className="font-serif-display mt-1.5 text-4xl font-bold text-[#fffaf2]">
+              {stats?.totalResponses ?? 0}
+            </p>
+            <p className="mt-1 text-xs text-[#d1fae5]">
+              {stats?.yesResponses ?? 0} Yes • {stats?.noResponses ?? 0} No
+            </p>
           </div>
         </section>
 
@@ -375,10 +360,10 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setActiveTab("guests")}
-            className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold tracking-wide transition ${
+            className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold tracking-wide transition ${
               activeTab === "guests"
-                ? "bg-[#faf4e8] text-[#0d271c] shadow-sm"
-                : "border border-white/15 bg-white/5 text-[#cfe0d7] hover:bg-white/10"
+                ? "bg-[#fffaf2] text-[#6e0d1e] shadow-sm"
+                : "border border-white/20 bg-white/10 text-[#fff2cc]"
             }`}
           >
             <Users className="h-4 w-4" />
@@ -388,10 +373,10 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setActiveTab("share")}
-            className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold tracking-wide transition ${
+            className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold tracking-wide transition ${
               activeTab === "share"
-                ? "bg-[#faf4e8] text-[#0d271c] shadow-sm"
-                : "border border-white/15 bg-white/5 text-[#cfe0d7] hover:bg-white/10"
+                ? "bg-[#fffaf2] text-[#6e0d1e] shadow-sm"
+                : "border border-white/20 bg-white/10 text-[#fff2cc]"
             }`}
           >
             <Link2 className="h-4 w-4" />
@@ -400,145 +385,126 @@ export function AdminDashboard() {
         </div>
 
         {activeTab === "guests" ? (
-          <section className="paper-card rounded-[24px] p-5 text-[#14281f] sm:p-7">
+          <section className="paper-card rounded-[24px] p-5 text-[#2d0a12] sm:p-7">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div className="relative min-w-[220px] flex-1">
-                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#73857c]" />
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8d5c66]" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search guest, email, dietary note, or song..."
-                  className="w-full rounded-xl border border-[#d7c8ad] bg-[#fffdf8] py-2.5 pr-4 pl-10 text-sm text-[#10241b] outline-none focus:border-[#0e291e]"
+                  placeholder="Search guest name, contact, or note..."
+                  className="w-full rounded-xl border border-[#d7c6ae] bg-white py-2.5 pr-4 pl-10 text-sm text-[#2b0710] outline-none focus:border-[#871124]"
                 />
               </div>
 
               <div className="flex items-center gap-1.5">
-                {(["all", "attending", "declined"] as StatusFilter[]).map(
-                  (f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setStatusFilter(f)}
-                      className={`rounded-full px-3.5 py-2 text-xs font-semibold capitalize transition ${
-                        statusFilter === f
-                          ? "bg-[#0e291e] text-[#faf4e8]"
-                          : "border border-[#d7c8ad] bg-[#fffdf8] text-[#354a40] hover:border-[#b88e3d]"
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  )
-                )}
+                {(["all", "yes", "no"] as StatusFilter[]).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setStatusFilter(f)}
+                    className={`rounded-full px-3.5 py-2 text-xs font-bold capitalize transition ${
+                      statusFilter === f
+                        ? "bg-[#871124] text-[#fffaf2]"
+                        : "border border-[#d7c6ae] bg-white text-[#4f1b25]"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
               </div>
             </div>
 
             {filteredRecords.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#d4c4a6] bg-[#fcfaf4] py-12 text-center">
-                <p className="font-serif-display text-2xl text-[#0e291e]">
+              <div className="rounded-2xl border border-dashed border-[#d4c2a8] bg-[#fffaf2] py-12 text-center">
+                <p className="font-serif-display text-2xl text-[#6e0d1e]">
                   {records.length === 0
                     ? "No RSVPs received yet"
                     : "No matching guests found"}
-                </p>
-                <p className="mt-1 text-xs text-[#61736a]">
-                  {records.length === 0
-                    ? "Share your WhatsApp invitation link from the next tab to start collecting responses."
-                    : "Try clearing your search or status filter."}
                 </p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[#dfd2ba] text-[11px] font-semibold tracking-wider text-[#66786f] uppercase">
+                    <tr className="border-b border-[#e0d0b8] text-[11px] font-bold tracking-wider text-[#6e3a44] uppercase">
                       <th className="py-3 pr-4">Guest</th>
-                      <th className="px-3 py-3">Status</th>
-                      <th className="px-3 py-3">Party</th>
-                      <th className="px-3 py-3">Dietary &amp; Song</th>
-                      <th className="px-3 py-3">Holiday Note</th>
+                      <th className="px-3 py-3">Coming?</th>
+                      <th className="px-3 py-3">Adults (Veg / Non-Veg)</th>
+                      <th className="px-3 py-3">Kids (Veg / Non-Veg)</th>
+                      <th className="px-3 py-3">Total</th>
+                      <th className="px-3 py-3">Note</th>
                       <th className="py-3 pl-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ebe0cc]">
+                  <tbody className="divide-y divide-[#ece0ce]">
                     {filteredRecords.map((r) => (
                       <tr key={r.id} className="align-top">
-                        <td className="py-4 pr-4">
-                          <div className="font-semibold text-[#0e291e]">
+                        <td className="py-3.5 pr-4">
+                          <div className="font-bold text-[#4a0915]">
                             {r.name}
                           </div>
-                          <div className="text-xs text-[#5d7067]">
-                            {r.email}
-                          </div>
-                          {r.invitedAs && (
-                            <div className="mt-0.5 text-[11px] text-[#8f6b25]">
-                              Invited as: {r.invitedAs}
+                          {r.contact && (
+                            <div className="text-xs text-[#6f444c]">
+                              {r.contact}
                             </div>
                           )}
                         </td>
-                        <td className="px-3 py-4">
+                        <td className="px-3 py-3.5">
                           <span
-                            className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                              r.status === "attending"
-                                ? "bg-[#dff2e7] text-[#114b31]"
-                                : "bg-[#f6e0e2] text-[#7a1e27]"
+                            className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                              r.status === "yes"
+                                ? "bg-[#dcfce7] text-[#134a31]"
+                                : "bg-[#ffe4e6] text-[#871124]"
                             }`}
                           >
-                            {r.status === "attending"
-                              ? "Attending"
-                              : "Declined"}
+                            {r.status === "yes" ? "Yes" : "No"}
                           </span>
                         </td>
-                        <td className="px-3 py-4">
-                          <div className="font-semibold text-[#0e291e]">
-                            {r.guestsCount}
-                          </div>
-                          {r.guestNames && (
-                            <div className="mt-0.5 max-w-[180px] text-xs text-[#54675e]">
-                              + {r.guestNames}
-                            </div>
+                        <td className="px-3 py-3.5 text-xs font-medium">
+                          {r.status === "yes" ? (
+                            <span>
+                              <span className="text-[#134a31]">
+                                {r.adultsVeg} Veg
+                              </span>{" "}
+                              /{" "}
+                              <span className="text-[#871124]">
+                                {r.adultsNonVeg} Non-Veg
+                              </span>
+                            </span>
+                          ) : (
+                            "—"
                           )}
                         </td>
-                        <td className="px-3 py-4">
-                          {r.dietary.length > 0 && (
-                            <div className="mb-1 flex flex-wrap gap-1">
-                              {r.dietary.map((d) => (
-                                <span
-                                  key={d}
-                                  className="rounded-full bg-[#f0e5cf] px-2 py-0.5 text-[11px] font-medium text-[#6e5018]"
-                                >
-                                  {d}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                          {r.dietaryNotes && (
-                            <p className="text-xs text-[#4b5e55]">
-                              {r.dietaryNotes}
-                            </p>
-                          )}
-                          {r.songRequest && (
-                            <p className="mt-1 text-xs text-[#7c5c1f]">
-                              🎵 {r.songRequest}
-                            </p>
-                          )}
-                          {r.dietary.length === 0 &&
-                            !r.dietaryNotes &&
-                            !r.songRequest && (
-                              <span className="text-xs text-[#8f9f97]">—</span>
-                            )}
-                        </td>
-                        <td className="max-w-[240px] px-3 py-4 text-xs leading-relaxed text-[#394d43]">
-                          {r.message || (
-                            <span className="text-[#8f9f97]">—</span>
+                        <td className="px-3 py-3.5 text-xs font-medium">
+                          {r.status === "yes" ? (
+                            <span>
+                              <span className="text-[#134a31]">
+                                {r.kidsVeg} Veg
+                              </span>{" "}
+                              /{" "}
+                              <span className="text-[#871124]">
+                                {r.kidsNonVeg} Non-Veg
+                              </span>
+                            </span>
+                          ) : (
+                            "—"
                           )}
                         </td>
-                        <td className="py-4 pl-3 text-right">
+                        <td className="px-3 py-3.5 font-bold text-[#4a0915]">
+                          {r.totalGuests}
+                        </td>
+                        <td className="max-w-[220px] px-3 py-3.5 text-xs text-[#542630]">
+                          {r.message || "—"}
+                        </td>
+                        <td className="py-3.5 pl-3 text-right">
                           <button
                             type="button"
                             disabled={deletingId === r.id}
                             onClick={() => handleDelete(r.id, r.name)}
                             aria-label={`Delete RSVP for ${r.name}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#7d8d85] transition hover:bg-[#fbe8ea] hover:text-[#8c1f29] disabled:opacity-40"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#8c5a64] transition hover:bg-[#ffe4e6] hover:text-[#871124]"
                           >
                             {deletingId === r.id ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -556,83 +522,56 @@ export function AdminDashboard() {
           </section>
         ) : (
           <section className="grid gap-6 lg:grid-cols-2">
-            {/* Single Guest Personalizer + QR Code */}
-            <div className="paper-card rounded-[24px] p-6 text-[#14281f] sm:p-7">
-              <div className="mb-4 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-[#8f6b25] uppercase">
+            {/* Single Guest Personalizer + QR */}
+            <div className="paper-card rounded-[24px] p-6 text-[#2d0a12] sm:p-7">
+              <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[#134a31] uppercase">
                 <QrCode className="h-4 w-4" />
                 Personal Link &amp; Print QR Card
               </div>
-              <h2 className="font-serif-display text-2xl font-semibold text-[#0d271c]">
+              <h2 className="font-serif-display text-2xl font-bold text-[#6e0d1e]">
                 Create a Custom WhatsApp Invite
               </h2>
-              <p className="mt-1 text-xs text-[#596b62]">
-                Personalized links greet each guest by name on the velvet curtain
-                cover and pre-fill their RSVP form automatically.
-              </p>
-
-              <div className="mt-5 space-y-4">
-                <div>
-                  <label
-                    htmlFor="single-guest"
-                    className="mb-1.5 block text-xs font-semibold tracking-wider text-[#3a4f45] uppercase"
-                  >
-                    Guest or Family Name (leave blank for universal link)
-                  </label>
-                  <input
-                    id="single-guest"
-                    type="text"
-                    value={singleGuest}
-                    onChange={(e) => setSingleGuest(e.target.value)}
-                    placeholder="e.g. Sarah & Alex"
-                    className="w-full rounded-xl border border-[#d7c8ad] bg-[#fffdf8] px-4 py-2.5 text-base text-[#10241b] outline-none focus:border-[#0e291e] sm:text-sm"
-                  />
-                </div>
-
-                <div className="rounded-xl border border-[#dfd2ba] bg-[#fcfaf4] p-3.5">
-                  <p className="text-[11px] font-semibold tracking-wider text-[#74857c] uppercase">
-                    Personalized URL
-                  </p>
-                  <p className="mt-1 break-all font-mono text-xs text-[#0e291e]">
+              <div className="mt-4 space-y-4">
+                <input
+                  type="text"
+                  value={singleGuest}
+                  onChange={(e) => setSingleGuest(e.target.value)}
+                  placeholder="Guest or Family Name (leave blank for universal link)"
+                  className="w-full rounded-xl border border-[#d7c6ae] bg-white px-4 py-2.5 text-base text-[#2b0710] outline-none focus:border-[#871124] sm:text-sm"
+                />
+                <div className="rounded-xl border border-[#dfd0b8] bg-[#fffaf2] p-3.5">
+                  <p className="break-all font-mono text-xs text-[#6e0d1e]">
                     {singleInviteUrl}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => copyText("single-url", singleInviteUrl)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#0e291e] px-3.5 py-1.5 text-xs font-semibold text-[#faf4e8] transition hover:bg-[#184130]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#871124] px-3.5 py-1.5 text-xs font-semibold text-[#fffaf2]"
                     >
                       {copiedKey === "single-url" ? (
-                        <Check className="h-3.5 w-3.5 text-[#ebd197]" />
+                        <Check className="h-3.5 w-3.5 text-[#f3d78e]" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
                       {copiedKey === "single-url" ? "Copied!" : "Copy Link"}
                     </button>
-
                     <button
                       type="button"
                       onClick={() =>
                         copyText("single-msg", buildShareMessage(singleGuest))
                       }
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#cfa85b] bg-[#f7efe0] px-3.5 py-1.5 text-xs font-semibold text-[#0e291e] transition hover:bg-[#efe1c5]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#134a31] px-3.5 py-1.5 text-xs font-semibold text-[#fff2cc]"
                     >
-                      {copiedKey === "single-msg" ? (
-                        <Check className="h-3.5 w-3.5 text-[#0e291e]" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      {copiedKey === "single-msg"
-                        ? "Copied Message!"
-                        : "Copy Invite Text"}
+                      {copiedKey === "single-msg" ? "Copied!" : "Copy Text"}
                     </button>
-
                     <a
                       href={`https://wa.me/?text=${encodeURIComponent(
                         buildShareMessage(singleGuest)
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#25d366]/45 bg-[#e9fbf0] px-3.5 py-1.5 text-xs font-semibold text-[#105b2d] transition hover:bg-[#d8f6e3]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#25d366]/50 bg-[#e9fbf0] px-3.5 py-1.5 text-xs font-bold text-[#105b2d]"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       WhatsApp
@@ -640,61 +579,44 @@ export function AdminDashboard() {
                     </a>
                   </div>
                 </div>
-
                 {qrDataUrl && (
-                  <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#dfd2ba] bg-[#fcfaf4] p-5 text-center sm:flex-row sm:text-left">
+                  <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#dfd0b8] bg-[#fffaf2] p-4 sm:flex-row">
                     <img
                       src={qrDataUrl}
-                      alt={`QR code for ${singleGuest || "invitation"}`}
-                      className="h-32 w-32 rounded-xl border border-[#e3d5bc] bg-[#fcf9f2] p-1"
+                      alt="Invitation QR Code"
+                      className="h-28 w-28 rounded-xl border border-[#e3d2bc]"
                     />
-                    <div className="space-y-2">
-                      <p className="font-serif-display text-lg font-semibold text-[#0d271c]">
-                        Printable QR Code
-                      </p>
-                      <p className="text-xs leading-relaxed text-[#54675e]">
-                        Drop this crisp QR image onto a physical Christmas card
-                        so guests can scan to open &amp; RSVP.
-                      </p>
-                      <a
-                        href={qrDataUrl}
-                        download={`xmas-invite-${
-                          formatNameToSlug(singleGuest) || "universal"
-                        }.png`}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#0e291e] px-3.5 py-1.5 text-xs font-semibold text-[#0e291e] transition hover:bg-[#0e291e] hover:text-[#faf4e8]"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        Download QR (.png)
-                      </a>
-                    </div>
+                    <a
+                      href={qrDataUrl}
+                      download={`manu-minu-xmas-${
+                        formatNameToSlug(singleGuest) || "invite"
+                      }.png`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#871124] px-3.5 py-1.5 text-xs font-bold text-[#871124] hover:bg-[#871124] hover:text-white"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download QR (.png)
+                    </a>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Bulk Guest Link Generator */}
-            <div className="paper-card rounded-[24px] p-6 text-[#14281f] sm:p-7">
-              <div className="mb-4 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-[#8f6b25] uppercase">
+            {/* Bulk Generator */}
+            <div className="paper-card rounded-[24px] p-6 text-[#2d0a12] sm:p-7">
+              <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[#134a31] uppercase">
                 <Link2 className="h-4 w-4" />
-                Batch Sharing
+                Batch WhatsApp Sharing
               </div>
-              <h2 className="font-serif-display text-2xl font-semibold text-[#0d271c]">
-                Bulk WhatsApp Link Generator
+              <h2 className="font-serif-display text-2xl font-bold text-[#6e0d1e]">
+                Bulk Guest Link Generator
               </h2>
-              <p className="mt-1 text-xs text-[#596b62]">
-                Paste one guest or family name per line to generate ready-to-send
-                personalized links &amp; WhatsApp messages.
-              </p>
-
               <textarea
                 rows={4}
                 value={bulkGuests}
                 onChange={(e) => setBulkGuests(e.target.value)}
-                placeholder={"Sarah & Alex\nThe Patel Family\nDavid Chen"}
-                className="mt-4 w-full rounded-xl border border-[#d7c8ad] bg-[#fffdf8] p-3.5 text-base text-[#10241b] outline-none focus:border-[#0e291e] sm:text-sm"
+                className="mt-4 w-full rounded-xl border border-[#d7c6ae] bg-white p-3.5 text-base text-[#2b0710] outline-none focus:border-[#871124] sm:text-sm"
               />
-
-              <div className="mt-4 max-h-72 space-y-2.5 overflow-y-auto pr-1">
+              <div className="mt-4 max-h-64 space-y-2 overflow-y-auto">
                 {parsedBulkGuests.map((guest, idx) => {
                   const url = buildInviteUrl(guest);
                   const msg = buildShareMessage(guest);
@@ -702,30 +624,25 @@ export function AdminDashboard() {
                   return (
                     <div
                       key={`${guest}-${idx}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e3d5bc] bg-[#fcfaf4] px-4 py-3"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e3d2bc] bg-[#fffaf2] px-3.5 py-2.5"
                     >
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-[#0e291e]">
-                          {guest}
-                        </p>
-                        <p className="truncate font-mono text-[11px] text-[#64766d]">
-                          {url}
-                        </p>
-                      </div>
+                      <span className="text-sm font-bold text-[#4a0915]">
+                        {guest}
+                      </span>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => copyText(`${key}-url`, url)}
-                          className="rounded-full border border-[#d4c3a4] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0e291e] hover:bg-[#f4ebd8]"
+                          className="rounded-full border border-[#d4c2a8] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#6e0d1e]"
                         >
                           {copiedKey === `${key}-url` ? "Copied!" : "Link"}
                         </button>
                         <button
                           type="button"
                           onClick={() => copyText(`${key}-msg`, msg)}
-                          className="rounded-full bg-[#0e291e] px-2.5 py-1 text-[11px] font-semibold text-[#faf4e8] hover:bg-[#194332]"
+                          className="rounded-full bg-[#134a31] px-2.5 py-1 text-[11px] font-semibold text-[#fff2cc]"
                         >
-                          {copiedKey === `${key}-msg` ? "Copied!" : "Message"}
+                          {copiedKey === `${key}-msg` ? "Copied!" : "WhatsApp Text"}
                         </button>
                       </div>
                     </div>

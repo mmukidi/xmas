@@ -1,7 +1,6 @@
 import { z } from "zod";
-import { EVENT_CONFIG } from "@/config/event";
 
-export const rsvpStatusSchema = z.enum(["attending", "declined"]);
+export const rsvpStatusSchema = z.enum(["yes", "no"]);
 export type RsvpStatus = z.infer<typeof rsvpStatusSchema>;
 
 export const rsvpInputSchema = z
@@ -11,33 +10,43 @@ export const rsvpInputSchema = z
       .trim()
       .min(2, "Please enter your name")
       .max(100, "Name is too long"),
-    email: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .email("Please enter a valid email address")
-      .max(160),
+    contact: z.string().trim().max(140).optional().default(""),
     status: rsvpStatusSchema,
-    guestsCount: z.coerce
-      .number()
-      .int()
-      .min(0)
-      .max(EVENT_CONFIG.maxGuestsPerRsvp),
-    guestNames: z.string().trim().max(240).optional().default(""),
-    dietary: z.array(z.string().trim().max(60)).max(10).optional().default([]),
-    dietaryNotes: z.string().trim().max(240).optional().default(""),
-    songRequest: z.string().trim().max(160).optional().default(""),
-    message: z.string().trim().max(500).optional().default(""),
-    showOnWall: z.boolean().optional().default(true),
+    adultsVeg: z.coerce.number().int().min(0).max(15).default(0),
+    adultsNonVeg: z.coerce.number().int().min(0).max(15).default(0),
+    kidsVeg: z.coerce.number().int().min(0).max(15).default(0),
+    kidsNonVeg: z.coerce.number().int().min(0).max(15).default(0),
+    message: z.string().trim().max(400).optional().default(""),
     invitedAs: z.string().trim().max(100).optional().default(""),
   })
-  .transform((data) => ({
-    ...data,
-    guestsCount: data.status === "declined" ? 0 : Math.max(1, data.guestsCount),
-    guestNames: data.status === "declined" ? "" : data.guestNames,
-    dietary: data.status === "declined" ? [] : data.dietary,
-    dietaryNotes: data.status === "declined" ? "" : data.dietaryNotes,
-  }));
+  .superRefine((val, ctx) => {
+    if (val.status === "yes") {
+      const total =
+        val.adultsVeg + val.adultsNonVeg + val.kidsVeg + val.kidsNonVeg;
+      if (total < 1) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please add at least 1 Adult or Kid (Veg or Non-Veg).",
+          path: ["adultsVeg"],
+        });
+      }
+    }
+  })
+  .transform((data) => {
+    const isYes = data.status === "yes";
+    const adultsVeg = isYes ? data.adultsVeg : 0;
+    const adultsNonVeg = isYes ? data.adultsNonVeg : 0;
+    const kidsVeg = isYes ? data.kidsVeg : 0;
+    const kidsNonVeg = isYes ? data.kidsNonVeg : 0;
+    return {
+      ...data,
+      adultsVeg,
+      adultsNonVeg,
+      kidsVeg,
+      kidsNonVeg,
+      totalGuests: adultsVeg + adultsNonVeg + kidsVeg + kidsNonVeg,
+    };
+  });
 
 export type RsvpInput = z.infer<typeof rsvpInputSchema>;
 
@@ -47,19 +56,18 @@ export interface RsvpRecord extends RsvpInput {
   updatedAt: string;
 }
 
-export interface PublicWish {
-  id: string;
-  name: string;
-  message: string;
-  status: RsvpStatus;
-  createdAt: string;
-}
-
 export interface RsvpStats {
   totalResponses: number;
-  attendingResponses: number;
-  declinedResponses: number;
+  yesResponses: number;
+  noResponses: number;
   totalHeadcount: number;
-  dietaryCounts: Record<string, number>;
+  totalAdults: number;
+  totalKids: number;
+  adultsVeg: number;
+  adultsNonVeg: number;
+  kidsVeg: number;
+  kidsNonVeg: number;
+  totalVeg: number;
+  totalNonVeg: number;
   backend: string;
 }

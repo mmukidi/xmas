@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 interface FestiveFireworksCanvasProps {
   enabled: boolean;
-  /** Incrementing this number launches a celebratory multi-rocket salvo */
+  /** Incrementing this launches a mega celebration fireworks explosion */
   burstTrigger?: number;
 }
 
@@ -15,6 +15,7 @@ interface Rocket {
   vy: number;
   targetY: number;
   color: string;
+  mega: boolean;
   trail: Array<{ x: number; y: number }>;
 }
 
@@ -32,11 +33,12 @@ interface Spark {
   prevY: number;
 }
 
+// 60% Red, 30% Pine/Emerald Green, 10% Bright Gold Celebration Fireworks
 const PALETTES = [
-  ["#fff3d1", "#f4d483", "#d6a449"], // Champagne Gold
-  ["#ffe4e8", "#ff6b81", "#d92642", "#f6d78a"], // Royal Ruby & Gold
-  ["#ffffff", "#faecc8", "#e8be63"], // Starlight Ivory & Gold
-  ["#ffd1dc", "#f7c873", "#ff4d6d"], // Festive Rose & Crimson
+  ["#ff4d67", "#ff8fa3", "#fff0c4"], // Festive Red + Gold tips
+  ["#ff3855", "#d91e3a", "#f5d782"], // Royal Crimson + Champagne
+  ["#34d399", "#10b981", "#fff2c8"], // Christmas Pine Green + Gold
+  ["#fff3d1", "#f4d483", "#ff4d67", "#34d399"], // Grand Holiday Trio
 ];
 
 export function FestiveFireworksCanvas({
@@ -48,7 +50,8 @@ export function FestiveFireworksCanvas({
 
   useEffect(() => {
     if (burstTrigger > 0) {
-      salvoQueueRef.current += 4;
+      // Big 9-rocket grand finale explosion!
+      salvoQueueRef.current += 9;
     }
   }, [burstTrigger]);
 
@@ -73,7 +76,7 @@ export function FestiveFireworksCanvas({
     const rockets: Rocket[] = [];
     const sparks: Spark[] = [];
     let rafId = 0;
-    let lastAutoLaunch = performance.now() - 1200;
+    let lastAutoLaunch = performance.now() - 1000;
     let lastSalvoStep = 0;
 
     const handleResize = () => {
@@ -82,28 +85,29 @@ export function FestiveFireworksCanvas({
     };
     window.addEventListener("resize", handleResize);
 
-    const launchRocket = (preferredX?: number) => {
+    const launchRocket = (preferredX?: number, mega = false) => {
       const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
-      const startX =
-        preferredX ?? width * (0.14 + Math.random() * 0.72);
-      const targetY = height * (0.12 + Math.random() * 0.34);
-      const travelY = height * 0.92 - targetY;
-      const speedY = -(Math.sqrt(travelY * 0.14) + 2.4);
+      const startX = preferredX ?? width * (0.14 + Math.random() * 0.72);
+      const targetY = height * (mega ? 0.14 + Math.random() * 0.34 : 0.12 + Math.random() * 0.3);
+      const travelY = height * 0.94 - targetY;
+      const speedY = -(Math.sqrt(travelY * 0.15) + (mega ? 3.0 : 2.3));
 
       rockets.push({
         x: startX,
-        y: height * 0.95,
-        vx: (Math.random() - 0.5) * 1.4,
+        y: height * 0.96,
+        vx: (Math.random() - 0.5) * 1.6,
         vy: speedY,
         targetY,
         color: palette[0],
+        mega,
         trail: [],
       });
     };
 
-    const explode = (x: number, y: number) => {
+    const explode = (x: number, y: number, mega: boolean) => {
       const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
-      const count = isMobile ? 34 : 52;
+      const baseCount = isMobile ? 36 : 56;
+      const count = mega ? Math.floor(baseCount * 1.55) : baseCount;
       const isRing = Math.random() < 0.35;
 
       for (let i = 0; i < count; i++) {
@@ -111,8 +115,8 @@ export function FestiveFireworksCanvas({
           ? (Math.PI * 2 * i) / count
           : Math.random() * Math.PI * 2;
         const speed = isRing
-          ? 2.6 + Math.random() * 0.9
-          : 1.1 + Math.random() * 3.8;
+          ? (mega ? 3.5 : 2.6) + Math.random() * 1.1
+          : 1.2 + Math.random() * (mega ? 5.2 : 3.8);
         const color = palette[Math.floor(Math.random() * palette.length)];
 
         sparks.push({
@@ -124,35 +128,32 @@ export function FestiveFireworksCanvas({
           vy: Math.sin(angle) * speed,
           color,
           alpha: 1,
-          decay: 0.011 + Math.random() * 0.012,
-          size: 1.3 + Math.random() * 1.7,
-          twinkle: Math.random() < 0.45,
+          decay: 0.01 + Math.random() * 0.012,
+          size: (mega ? 1.7 : 1.3) + Math.random() * 1.8,
+          twinkle: Math.random() < 0.5,
         });
       }
     };
 
-    // Immediate graceful opening fireworks on load
-    launchRocket(width * 0.24);
-    window.setTimeout(() => launchRocket(width * 0.76), 550);
+    // Joyful opening fireworks burst
+    launchRocket(width * 0.22, false);
+    window.setTimeout(() => launchRocket(width * 0.78, false), 450);
 
     const tick = (now: number) => {
       ctx.clearRect(0, 0, width, height);
 
-      // Process celebratory salvo queue (staggered 220ms apart)
-      if (salvoQueueRef.current > 0 && now - lastSalvoStep > 220) {
+      if (salvoQueueRef.current > 0 && now - lastSalvoStep > 160) {
         salvoQueueRef.current -= 1;
         lastSalvoStep = now;
-        launchRocket(width * (0.18 + Math.random() * 0.64));
+        launchRocket(width * (0.14 + Math.random() * 0.72), true);
       }
 
-      // Gentle ambient fireworks rhythm
-      const interval = isMobile ? 2800 : 2100;
-      if (now - lastAutoLaunch > interval && rockets.length < 3) {
+      const interval = isMobile ? 2700 : 2100;
+      if (now - lastAutoLaunch > interval && rockets.length < 4) {
         lastAutoLaunch = now;
-        launchRocket();
+        launchRocket(undefined, false);
       }
 
-      // Update & draw ascending golden comet rockets
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         r.trail.push({ x: r.x, y: r.y });
@@ -160,39 +161,37 @@ export function FestiveFireworksCanvas({
 
         r.x += r.vx;
         r.y += r.vy;
-        r.vy += 0.065;
+        r.vy += 0.068;
 
-        // Glowing trail
         if (r.trail.length > 1) {
           ctx.beginPath();
           ctx.moveTo(r.trail[0].x, r.trail[0].y);
           for (let j = 1; j < r.trail.length; j++) {
             ctx.lineTo(r.trail[j].x, r.trail[j].y);
           }
-          ctx.strokeStyle = "rgba(250, 236, 200, 0.55)";
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = "rgba(255, 240, 196, 0.62)";
+          ctx.lineWidth = r.mega ? 2.1 : 1.5;
           ctx.stroke();
         }
 
         ctx.beginPath();
-        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        ctx.arc(r.x, r.y, r.mega ? 2.8 : 2.1, 0, Math.PI * 2);
         ctx.fillStyle = r.color;
         ctx.fill();
 
         if (r.vy >= -0.4 || r.y <= r.targetY) {
-          explode(r.x, r.y);
+          explode(r.x, r.y, r.mega);
           rockets.splice(i, 1);
         }
       }
 
-      // Update & draw starburst sparks
       ctx.globalCompositeOperation = "lighter";
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
         s.prevX = s.x;
         s.prevY = s.y;
-        s.vx *= 0.975;
-        s.vy *= 0.975;
+        s.vx *= 0.974;
+        s.vy *= 0.974;
         s.vy += 0.042;
         s.x += s.vx;
         s.y += s.vy;
@@ -203,10 +202,9 @@ export function FestiveFireworksCanvas({
           continue;
         }
 
-        const flicker = s.twinkle && Math.random() < 0.28 ? 0.35 : 1;
-        ctx.globalAlpha = Math.max(0, s.alpha * flicker * 0.9);
+        const flicker = s.twinkle && Math.random() < 0.25 ? 0.35 : 1;
+        ctx.globalAlpha = Math.max(0, s.alpha * flicker * 0.92);
 
-        // Delicate spark tail
         ctx.beginPath();
         ctx.moveTo(s.prevX, s.prevY);
         ctx.lineTo(s.x, s.y);
@@ -215,9 +213,8 @@ export function FestiveFireworksCanvas({
         ctx.lineCap = "round";
         ctx.stroke();
 
-        // Warm star tip
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size * 0.85, 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, s.size * 0.9, 0, Math.PI * 2);
         ctx.fillStyle = s.color;
         ctx.fill();
       }

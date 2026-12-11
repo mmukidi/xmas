@@ -1,11 +1,10 @@
 import {
   rsvpInputSchema,
-  type PublicWish,
   type RsvpRecord,
   type RsvpStats,
 } from "@/lib/types";
 
-const STORAGE_KEY = "xmas_rsvps_v1";
+const STORAGE_KEY = "xmas_rsvps_v2";
 const ADMIN_SESSION_KEY = "xmas_host_unlocked_v1";
 
 const SHEETS_WEBHOOK_URL =
@@ -81,7 +80,7 @@ export async function listRsvpRecords(): Promise<RsvpRecord[]> {
         }
       }
     } catch {
-      // Fall back to cached local records if offline
+      // Fall back to cached local records
     }
   }
 
@@ -107,11 +106,11 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
 
   const input = parsed.data;
   const now = new Date().toISOString();
+  const matchKey = (input.contact || input.name).trim().toLowerCase();
 
-  // Upsert locally immediately for instant feedback
   const records = readLocalRecords();
   const existingIdx = records.findIndex(
-    (item) => item.email.toLowerCase() === input.email.toLowerCase()
+    (item) => (item.contact || item.name).trim().toLowerCase() === matchKey
   );
 
   let updated = false;
@@ -139,7 +138,6 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
   }
   writeLocalRecords(records);
 
-  // Sync to Google Sheets webhook if configured
   if (SHEETS_WEBHOOK_URL) {
     try {
       const res = await fetch(SHEETS_WEBHOOK_URL, {
@@ -156,12 +154,8 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
           record?: RsvpRecord;
           updated?: boolean;
         };
-        if (data.record) {
-          finalRecord = data.record;
-        }
-        if (typeof data.updated === "boolean") {
-          updated = data.updated;
-        }
+        if (data.record) finalRecord = data.record;
+        if (typeof data.updated === "boolean") updated = data.updated;
       }
     } catch {
       // Keep local record if webhook is temporarily unreachable
@@ -195,42 +189,44 @@ export async function removeRsvpRecord(id: string): Promise<boolean> {
   return next.length !== records.length;
 }
 
-export function extractPublicWishes(records: RsvpRecord[]): PublicWish[] {
-  return records
-    .filter((r) => r.showOnWall && r.message.trim().length > 0)
-    .map((r) => ({
-      id: r.id,
-      name: r.name,
-      message: r.message.trim(),
-      status: r.status,
-      createdAt: r.updatedAt || r.createdAt,
-    }));
-}
-
 export function computeRsvpStats(records: RsvpRecord[]): RsvpStats {
-  let attendingResponses = 0;
-  let declinedResponses = 0;
-  let totalHeadcount = 0;
-  const dietaryCounts: Record<string, number> = {};
+  let yesResponses = 0;
+  let noResponses = 0;
+  let adultsVeg = 0;
+  let adultsNonVeg = 0;
+  let kidsVeg = 0;
+  let kidsNonVeg = 0;
 
   for (const r of records) {
-    if (r.status === "attending") {
-      attendingResponses += 1;
-      totalHeadcount += r.guestsCount;
-      for (const item of r.dietary) {
-        dietaryCounts[item] = (dietaryCounts[item] ?? 0) + 1;
-      }
+    if (r.status === "yes") {
+      yesResponses += 1;
+      adultsVeg += r.adultsVeg || 0;
+      adultsNonVeg += r.adultsNonVeg || 0;
+      kidsVeg += r.kidsVeg || 0;
+      kidsNonVeg += r.kidsNonVeg || 0;
     } else {
-      declinedResponses += 1;
+      noResponses += 1;
     }
   }
 
+  const totalAdults = adultsVeg + adultsNonVeg;
+  const totalKids = kidsVeg + kidsNonVeg;
+  const totalVeg = adultsVeg + kidsVeg;
+  const totalNonVeg = adultsNonVeg + kidsNonVeg;
+
   return {
     totalResponses: records.length,
-    attendingResponses,
-    declinedResponses,
-    totalHeadcount,
-    dietaryCounts,
+    yesResponses,
+    noResponses,
+    totalHeadcount: totalAdults + totalKids,
+    totalAdults,
+    totalKids,
+    adultsVeg,
+    adultsNonVeg,
+    kidsVeg,
+    kidsNonVeg,
+    totalVeg,
+    totalNonVeg,
     backend: getActiveBackendName(),
   };
 }
@@ -247,15 +243,14 @@ export function downloadRsvpsCsv(records: RsvpRecord[]): void {
   if (typeof window === "undefined") return;
   const headers = [
     "Name",
-    "Email",
-    "Status",
-    "Guests Count",
-    "Guest Names",
-    "Dietary",
-    "Dietary Notes",
-    "Song Request",
-    "Holiday Message",
-    "Show On Wall",
+    "Contact",
+    "Coming?",
+    "Adults Veg",
+    "Adults Non-Veg",
+    "Kids Veg",
+    "Kids Non-Veg",
+    "Total Guests",
+    "Message",
     "Invited As",
     "Updated At",
   ];
@@ -263,15 +258,14 @@ export function downloadRsvpsCsv(records: RsvpRecord[]): void {
   const rows = records.map((r) =>
     [
       r.name,
-      r.email,
-      r.status,
-      r.guestsCount,
-      r.guestNames,
-      r.dietary.join("; "),
-      r.dietaryNotes,
-      r.songRequest,
+      r.contact,
+      r.status === "yes" ? "Yes" : "No",
+      r.adultsVeg,
+      r.adultsNonVeg,
+      r.kidsVeg,
+      r.kidsNonVeg,
+      r.totalGuests,
       r.message,
-      r.showOnWall ? "Yes" : "No",
       r.invitedAs,
       r.updatedAt,
     ]
@@ -284,7 +278,7 @@ export function downloadRsvpsCsv(records: RsvpRecord[]): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "christmas-rsvps.csv";
+  link.download = "manu-minu-christmas-rsvps.csv";
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

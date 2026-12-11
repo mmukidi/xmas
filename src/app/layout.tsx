@@ -8,36 +8,36 @@ const ogImageUrl = `${siteUrl}/images/og-card.jpg`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: `${EVENT_CONFIG.title} | Invitation & RSVP`,
-  description: `${EVENT_CONFIG.subtitle} — ${EVENT_CONFIG.dateDisplay} at ${EVENT_CONFIG.venue.name}. Open your holiday card and RSVP.`,
+  title: `Manu & Minu's ${EVENT_CONFIG.title} | Dec 25 Invitation & RSVP`,
+  description: `Join Manu & Minu on Friday, Dec 25 (3 PM – 11 PM) at 104 Corapeake Way, Apex, NC 27539 for kids games, family games, festive Veg & Non-Veg dinner & Christmas celebration!`,
   icons: {
     icon: assetPath("/icon.svg"),
     apple: assetPath("/icon.svg"),
   },
   openGraph: {
     type: "website",
-    title: EVENT_CONFIG.title,
-    description: `You're invited by ${EVENT_CONFIG.hosts} • ${EVENT_CONFIG.dateDisplay} • ${EVENT_CONFIG.timeDisplay}. Tap to open your card & RSVP.`,
-    siteName: EVENT_CONFIG.title,
+    title: `🎄 Manu & Minu's Christmas Party — Dec 25`,
+    description: `Friday, Dec 25 • 3:00 PM – 11:00 PM • 104 Corapeake Way, Apex, NC 27539. Kids games, family games, Veg & Non-Veg feast & celebration! Tap to RSVP.`,
+    siteName: `Manu & Minu's Christmas Party`,
     images: [
       {
         url: ogImageUrl,
-        width: 1200,
-        height: 630,
-        alt: EVENT_CONFIG.title,
+        width: 576,
+        height: 1024,
+        alt: "Manu & Minu's Christmas Party",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: EVENT_CONFIG.title,
-    description: `${EVENT_CONFIG.dateDisplay} • ${EVENT_CONFIG.venue.name}. Tap to open your Christmas invitation & RSVP.`,
+    title: `🎄 Manu & Minu's Christmas Party — Dec 25`,
+    description: `Friday, Dec 25 • 3 PM – 11 PM • 104 Corapeake Way, Apex, NC 27539. Tap to open & RSVP!`,
     images: [ogImageUrl],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#130205",
+  themeColor: "#240409",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -54,7 +54,7 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
-          href={assetPath("/images/hero-crimson.jpg")}
+          href={assetPath("/images/manu-minu.jpg")}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

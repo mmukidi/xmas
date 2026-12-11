@@ -20,13 +20,13 @@ export function buildIcsContent(): string {
   const dtStart = toIcsUtcDate(EVENT_CONFIG.dateIso);
   const dtEnd = toIcsUtcDate(EVENT_CONFIG.endDateIso);
   const dtStamp = toIcsUtcDate(new Date().toISOString());
-  const location = `${EVENT_CONFIG.venue.name}, ${EVENT_CONFIG.venue.addressLine1}, ${EVENT_CONFIG.venue.addressLine2}`;
-  const uid = `xmas-invite-${dtStart}@christmas-rsvp`;
+  const location = EVENT_CONFIG.venue.fullAddress;
+  const uid = `manu-minu-xmas-2026-${dtStart}@christmas-rsvp`;
 
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Christmas Greeting Invitation//EN",
+    "PRODID:-//Manu & Minu Christmas Party//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
@@ -34,14 +34,19 @@ export function buildIcsContent(): string {
     `DTSTAMP:${dtStamp}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,
-    `SUMMARY:${escapeIcsText(EVENT_CONFIG.title)}`,
+    `SUMMARY:${escapeIcsText(`${EVENT_CONFIG.hosts}'s ${EVENT_CONFIG.title}`)}`,
     `DESCRIPTION:${escapeIcsText(EVENT_CONFIG.calendarDescription)}`,
     `LOCATION:${escapeIcsText(location)}`,
     "STATUS:CONFIRMED",
     "BEGIN:VALARM",
     "TRIGGER:-P1D",
     "ACTION:DISPLAY",
-    `DESCRIPTION:${escapeIcsText(`Reminder: ${EVENT_CONFIG.title} is tomorrow!`)}`,
+    `DESCRIPTION:${escapeIcsText("Reminder: Manu & Minu's Christmas Party is tomorrow at 3:00 PM!")}`,
+    "END:VALARM",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT2H",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${escapeIcsText("Starting in 2 hours: Manu & Minu's Christmas Party at 104 Corapeake Way, Apex, NC 27539!")}`,
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
@@ -57,7 +62,7 @@ export function downloadIcsFile(): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "christmas-celebration.ics";
+  link.download = "manu-minu-christmas-party.ics";
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -67,14 +72,13 @@ export function downloadIcsFile(): void {
 export function buildGoogleCalendarUrl(): string {
   const start = toIcsUtcDate(EVENT_CONFIG.dateIso);
   const end = toIcsUtcDate(EVENT_CONFIG.endDateIso);
-  const location = `${EVENT_CONFIG.venue.name}, ${EVENT_CONFIG.venue.addressLine1}, ${EVENT_CONFIG.venue.addressLine2}`;
 
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: EVENT_CONFIG.title,
+    text: `${EVENT_CONFIG.hosts}'s ${EVENT_CONFIG.title}`,
     dates: `${start}/${end}`,
     details: EVENT_CONFIG.calendarDescription,
-    location,
+    location: EVENT_CONFIG.venue.fullAddress,
   });
 
   return `https://calendar.google.com/calendar/render?${params.toString()}`;

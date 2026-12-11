@@ -1,31 +1,28 @@
 /**
- * Optional Zero-Database Storage: Google Sheets Webhook
+ * Optional Zero-Database Storage: Google Sheets Webhook for Manu & Minu's Christmas Party
+ * Tracks Adults Veg, Adults Non-Veg, Kids Veg, Kids Non-Veg, and Total Guests.
  *
  * Setup (2 minutes):
  * 1. Create a new Google Sheet.
  * 2. Open Extensions -> Apps Script and paste this entire script.
- * 3. (Optional) Set SHARED_SECRET below and match GOOGLE_SHEETS_SECRET in Vercel.
- * 4. Click Deploy -> New deployment -> Web app:
- *    - Execute as: Me
- *    - Who has access: Anyone
- * 5. Copy the Web App URL into GOOGLE_SHEETS_WEBHOOK_URL in your environment variables.
+ * 3. Click Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).
+ * 4. Add the Web App URL as NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL in GitHub Actions Variables.
  */
 
 var SHEET_NAME = "RSVPs";
-var SHARED_SECRET = ""; // Optional: set a random string to protect the webhook
+var SHARED_SECRET = "";
 
 var HEADERS = [
   "id",
   "name",
-  "email",
+  "contact",
   "status",
-  "guestsCount",
-  "guestNames",
-  "dietary",
-  "dietaryNotes",
-  "songRequest",
+  "adultsVeg",
+  "adultsNonVeg",
+  "kidsVeg",
+  "kidsNonVeg",
+  "totalGuests",
   "message",
-  "showOnWall",
   "invitedAs",
   "createdAt",
   "updatedAt",
@@ -59,34 +56,25 @@ function doGet(e) {
   }
   var sheet = getSheet_();
   var values = sheet.getDataRange().getValues();
-  if (values.length <= 1) {
-    return jsonOutput_({ records: [] });
-  }
+  if (values.length <= 1) return jsonOutput_({ records: [] });
   var records = [];
   for (var i = 1; i < values.length; i++) {
     var row = values[i];
     if (!row[0]) continue;
-    var dietary = [];
-    try {
-      dietary = JSON.parse(row[6] || "[]");
-    } catch (err) {
-      dietary = [];
-    }
     records.push({
       id: String(row[0]),
       name: String(row[1]),
-      email: String(row[2]),
+      contact: String(row[2] || ""),
       status: String(row[3]),
-      guestsCount: Number(row[4] || 0),
-      guestNames: String(row[5] || ""),
-      dietary: dietary,
-      dietaryNotes: String(row[7] || ""),
-      songRequest: String(row[8] || ""),
+      adultsVeg: Number(row[4] || 0),
+      adultsNonVeg: Number(row[5] || 0),
+      kidsVeg: Number(row[6] || 0),
+      kidsNonVeg: Number(row[7] || 0),
+      totalGuests: Number(row[8] || 0),
       message: String(row[9] || ""),
-      showOnWall: row[10] === true || row[10] === "true" || row[10] === "TRUE",
-      invitedAs: String(row[11] || ""),
-      createdAt: String(row[12] || ""),
-      updatedAt: String(row[13] || ""),
+      invitedAs: String(row[10] || ""),
+      createdAt: String(row[11] || ""),
+      updatedAt: String(row[12] || ""),
     });
   }
   return jsonOutput_({ records: records });
@@ -113,16 +101,17 @@ function doPost(e) {
 
   if (body.action === "upsert" && body.record) {
     var rec = body.record;
-    var emailLower = String(rec.email || "").toLowerCase();
+    var matchKey = String(rec.contact || rec.name || "").trim().toLowerCase();
     var existingRow = -1;
     var existingId = rec.id;
     var existingCreatedAt = rec.createdAt;
 
     for (var j = 1; j < values.length; j++) {
-      if (String(values[j][2] || "").toLowerCase() === emailLower) {
+      var rowKey = String(values[j][2] || values[j][1] || "").trim().toLowerCase();
+      if (rowKey === matchKey) {
         existingRow = j + 1;
         existingId = String(values[j][0]);
-        existingCreatedAt = String(values[j][12]);
+        existingCreatedAt = String(values[j][11]);
         break;
       }
     }
@@ -130,15 +119,14 @@ function doPost(e) {
     var finalRecord = {
       id: existingId,
       name: rec.name,
-      email: emailLower,
+      contact: rec.contact || "",
       status: rec.status,
-      guestsCount: rec.guestsCount,
-      guestNames: rec.guestNames || "",
-      dietary: rec.dietary || [],
-      dietaryNotes: rec.dietaryNotes || "",
-      songRequest: rec.songRequest || "",
+      adultsVeg: Number(rec.adultsVeg || 0),
+      adultsNonVeg: Number(rec.adultsNonVeg || 0),
+      kidsVeg: Number(rec.kidsVeg || 0),
+      kidsNonVeg: Number(rec.kidsNonVeg || 0),
+      totalGuests: Number(rec.totalGuests || 0),
       message: rec.message || "",
-      showOnWall: Boolean(rec.showOnWall),
       invitedAs: rec.invitedAs || "",
       createdAt: existingCreatedAt,
       updatedAt: rec.updatedAt,
@@ -147,15 +135,14 @@ function doPost(e) {
     var rowValues = [
       finalRecord.id,
       finalRecord.name,
-      finalRecord.email,
+      finalRecord.contact,
       finalRecord.status,
-      finalRecord.guestsCount,
-      finalRecord.guestNames,
-      JSON.stringify(finalRecord.dietary),
-      finalRecord.dietaryNotes,
-      finalRecord.songRequest,
+      finalRecord.adultsVeg,
+      finalRecord.adultsNonVeg,
+      finalRecord.kidsVeg,
+      finalRecord.kidsNonVeg,
+      finalRecord.totalGuests,
       finalRecord.message,
-      finalRecord.showOnWall,
       finalRecord.invitedAs,
       finalRecord.createdAt,
       finalRecord.updatedAt,

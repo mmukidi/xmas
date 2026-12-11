@@ -2,11 +2,11 @@
 
 import { useEffect, useRef } from "react";
 
-interface SnowfallCanvasProps {
+interface StarlightParticlesCanvasProps {
   enabled: boolean;
 }
 
-interface Flake {
+interface Ember {
   x: number;
   y: number;
   radius: number;
@@ -14,10 +14,23 @@ interface Flake {
   drift: number;
   phase: number;
   opacity: number;
-  warm: boolean;
+  color: string;
 }
 
-export function SnowfallCanvas({ enabled }: SnowfallCanvasProps) {
+const COLORS = [
+  "rgba(255, 242, 204,", // Gold starlight
+  "rgba(243, 215, 142,", // Champagne gold
+  "rgba(255, 115, 138,", // Warm festive red glow
+  "rgba(74, 222, 160,", // Festive emerald sparkle
+];
+
+/**
+ * Warm NC Christmas Fairy-Light Bokeh & Golden Embers (no snow!).
+ * Gently rises like warm Christmas tree lights and candlelight sparkles.
+ */
+export function StarlightParticlesCanvas({
+  enabled,
+}: StarlightParticlesCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -38,16 +51,16 @@ export function SnowfallCanvas({ enabled }: SnowfallCanvasProps) {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const count = Math.min(65, Math.max(28, Math.floor(width / 22)));
-    const flakes: Flake[] = Array.from({ length: count }, () => ({
+    const count = Math.min(48, Math.max(22, Math.floor(width / 26)));
+    const embers: Ember[] = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      radius: 1 + Math.random() * 2.4,
-      speedY: 0.35 + Math.random() * 0.85,
-      drift: 0.25 + Math.random() * 0.55,
+      radius: 1.2 + Math.random() * 2.6,
+      speedY: 0.25 + Math.random() * 0.55,
+      drift: 0.2 + Math.random() * 0.45,
       phase: Math.random() * Math.PI * 2,
-      opacity: 0.2 + Math.random() * 0.5,
-      warm: Math.random() < 0.2,
+      opacity: 0.25 + Math.random() * 0.55,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
     }));
 
     const handleResize = () => {
@@ -58,25 +71,24 @@ export function SnowfallCanvas({ enabled }: SnowfallCanvasProps) {
 
     let tick = 0;
     const render = () => {
-      tick += 0.012;
+      tick += 0.015;
       ctx.clearRect(0, 0, width, height);
 
-      for (const f of flakes) {
-        f.y += f.speedY;
-        f.x += Math.sin(tick + f.phase) * f.drift;
+      for (const e of embers) {
+        e.y -= e.speedY;
+        e.x += Math.sin(tick + e.phase) * e.drift;
 
-        if (f.y > height + 8) {
-          f.y = -8;
-          f.x = Math.random() * width;
+        if (e.y < -10) {
+          e.y = height + 10;
+          e.x = Math.random() * width;
         }
-        if (f.x > width + 8) f.x = -8;
-        if (f.x < -8) f.x = width + 8;
+        if (e.x > width + 10) e.x = -10;
+        if (e.x < -10) e.x = width + 10;
 
+        const twinkle = 0.65 + Math.sin(tick * 2.4 + e.phase) * 0.35;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-        ctx.fillStyle = f.warm
-          ? `rgba(235, 209, 151, ${f.opacity * 0.85})`
-          : `rgba(252, 249, 242, ${f.opacity})`;
+        ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `${e.color} ${e.opacity * twinkle})`;
         ctx.fill();
       }
 
