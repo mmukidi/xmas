@@ -13,7 +13,7 @@ interface MobileConciergeDockProps {
 /**
  * WhatsApp-native Liquid Glass Floating Bottom Dock:
  * Keeps RSVP, Maps (104 Corapeake Way, Apex, NC), Save + Calendar Reminder,
- * and Jingle Bells Piano one thumb-tap away on mobile.
+ * and Christmas background music one thumb-tap away on mobile.
  */
 export function MobileConciergeDock({
   musicEnabled,
@@ -61,8 +61,8 @@ export function MobileConciergeDock({
           onClick={onToggleMusic}
           aria-label={
             musicEnabled
-              ? "Mute Jingle Bells piano"
-              : "Play Jingle Bells piano"
+              ? "Mute background music"
+              : "Play Christmas background music"
           }
           className={`flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border transition active:scale-95 ${
             musicEnabled

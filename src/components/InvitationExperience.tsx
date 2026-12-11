@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MapPin, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { EVENT_CONFIG, formatGuestSlugToName } from "@/config/event";
 import { logInviteVisit } from "@/lib/client-rsvp";
-import { AmbientMusic } from "./AmbientMusic";
+import { AmbientMusic, type AmbientMusicHandle } from "./AmbientMusic";
 import { FestiveFireworksCanvas } from "./FestiveFireworksCanvas";
 import { MobileConciergeDock } from "./MobileConciergeDock";
 import { PinnedTheaterStage } from "./PinnedTheaterStage";
@@ -21,6 +21,7 @@ export function InvitationExperience() {
   const [musicEnabled, setMusicEnabled] = useState(false);
   const [showMusicHint, setShowMusicHint] = useState(true);
   const [jumpToRsvpSignal, setJumpToRsvpSignal] = useState(0);
+  const musicRef = useRef<AmbientMusicHandle | null>(null);
 
   const triggerCelebration = useCallback(() => {
     setFireworksEnabled(true);
@@ -32,8 +33,8 @@ export function InvitationExperience() {
   }, []);
 
   const handleToggleMusic = useCallback(() => {
-    setMusicEnabled((v) => !v);
     setShowMusicHint(false);
+    musicRef.current?.toggle();
   }, []);
 
   useEffect(() => {
@@ -67,7 +68,7 @@ export function InvitationExperience() {
         burstTrigger={fireworksBurst}
       />
       <SparkleTrailCanvas />
-      <AmbientMusic playing={musicEnabled} />
+      <AmbientMusic ref={musicRef} onPlayingChange={setMusicEnabled} />
 
       {/* Top Header Bar */}
       <header className="fixed top-0 right-0 left-0 z-40 border-b border-[#f3d78e]/25 bg-gradient-to-r from-[#4b0815]/94 via-[#5c0a19]/92 to-[#0e3825]/94 backdrop-blur-xl">
@@ -117,9 +118,9 @@ export function InvitationExperience() {
             <button
               type="button"
               onClick={handleToggleMusic}
-              title={musicEnabled ? "Mute music" : "Tap for Jingle Bells music"}
+              title={musicEnabled ? "Mute background music" : "Play Christmas background music"}
               aria-label={
-                musicEnabled ? "Mute music" : "Tap for Jingle Bells music"
+                musicEnabled ? "Mute background music" : "Play Christmas background music"
               }
               className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition sm:px-3 ${
                 musicEnabled
