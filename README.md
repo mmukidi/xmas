@@ -4,12 +4,12 @@ A mobile-first 3D Christmas invitation built with **Next.js (static export)**, *
 
 ## How it feels
 
-- **Native scrolling only.** No scroll hijacking and no smooth-scroll library. One passive scroll listener (`src/lib/useScrollEngine.ts`) writes a few CSS variables; everything else is CSS.
-- **Barn doors swing open, camera flies through** the room into the invitation (a short ~1 screen sticky intro; tap *Open the doors* to skip straight through).
-- **Zoom-through sections.** Every block flies in from depth and past the camera (`src/components/Zoom.tsx`). Content is fully visible without JavaScript and for `prefers-reduced-motion`.
-- **Festive, high-contrast type:** *Mountains of Christmas* (headings), *Great Vibes* (script), *Plus Jakarta Sans* (body) on deep red/green with cream and gold.
-- Layered snow at three depths, floating baubles, 3D extruded date, polaroid that tilts as you scroll.
-- Light page: ~1 MB of images (WebP), music only downloads after the doors open.
+- **Apple-style "stay in one place" scrolling.** One pinned screen; as you scroll, photo backgrounds cross-fade and a translucent 3D glass card flies in and out (5 short scenes, then the RSVP). Total length is about 5 screens.
+- **Native scrolling only.** No scroll hijacking and no smooth-scroll library: one passive scroll listener (`src/lib/useStoryScroll.ts`) writes CSS variables, CSS does the rest.
+- **Fireworks** drift behind the glass (`src/components/Fireworks.tsx`) and a bigger show fires when someone RSVPs yes. Paused off-screen and for reduced-motion.
+- **Mobile-first type:** Inter + Great Vibes script, nothing under 16px, high-contrast white/gold on dark photos.
+- Reduced-motion and no-JS visitors get the same content as a simple stacked page.
+- Light page: ~1 MB of WebP images; music downloads only after the first scroll.
 
 ## Run locally
 

@@ -1,5 +1,6 @@
 export interface ScheduleItem {
   time: string;
+  short: string;
   title: string;
   description: string;
   badge: string;
@@ -87,6 +88,7 @@ export const EVENT_CONFIG: EventConfig = {
   schedule: [
     {
       time: "3:00 PM",
+      short: "Kids games",
       badge: "Kids • All Ages",
       title: "Kids Games & Festive Fun",
       description:
@@ -94,6 +96,7 @@ export const EVENT_CONFIG: EventConfig = {
     },
     {
       time: "4:30 PM",
+      short: "Family challenges",
       badge: "Family Fun",
       title: "Family Games & Holiday Challenges",
       description:
@@ -101,6 +104,7 @@ export const EVENT_CONFIG: EventConfig = {
     },
     {
       time: "6:30 PM",
+      short: "Feast & drinks",
       badge: "Food & Drinks",
       title: "Veg & Non-Veg Dinner, Wine & Drinks",
       description:
@@ -108,6 +112,7 @@ export const EVENT_CONFIG: EventConfig = {
     },
     {
       time: "8:30 PM",
+      short: "Dancing & music",
       badge: "Dance & Cheer",
       title: "Dance Music, Songs & Celebration",
       description:
