@@ -162,11 +162,12 @@ export function AdminDashboard() {
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    if (!unlockHost(pin)) {
-      setAuthError("Incorrect Host PIN. Please try again.");
+    const ok = await unlockHost(pin);
+    if (!ok) {
+      setAuthError("That host key was not accepted. Please try again.");
       return;
     }
     setAuthenticated(true);
@@ -259,7 +260,7 @@ export function AdminDashboard() {
                 htmlFor="host-pin"
                 className="mb-1.5 block text-xs font-bold tracking-wide text-slate-700 uppercase"
               >
-                Host Password / PIN
+                Host key
               </label>
               <input
                 id="host-pin"
@@ -268,7 +269,7 @@ export function AdminDashboard() {
                 autoFocus
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                placeholder="Enter Host PIN"
+                placeholder="Enter your host key"
                 className="w-full rounded-xl border-2 border-slate-300 bg-slate-50 px-4 py-3 text-base font-medium text-slate-900 outline-none placeholder:text-slate-400 focus:border-[#871124] focus:bg-white"
               />
             </div>

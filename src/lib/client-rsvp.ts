@@ -13,7 +13,13 @@ const ADMIN_SESSION_KEY = "xmas_host_unlocked_v1";
 const SHEETS_WEBHOOK_URL =
   process.env.NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL || "";
 const SHEETS_SECRET = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_SECRET || "";
-const HOST_PIN = process.env.NEXT_PUBLIC_HOST_PIN || "3646";
+const HOST_KEY_STORAGE = "xmas_host_key_v1";
+
+/** Host key typed at login; lives only in this tab's sessionStorage, never in the bundle. */
+function getHostKey(): string {
+  if (typeof window === "undefined") return "";
+  return window.sessionStorage.getItem(HOST_KEY_STORAGE) || "";
+}
 
 function generateId(prefix: string): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -52,17 +58,39 @@ export function isHostUnlocked(): boolean {
   return window.sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
 }
 
-export function unlockHost(pin: string): boolean {
-  if (pin.trim() !== HOST_PIN) return false;
-  if (typeof window !== "undefined") {
-    window.sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+/**
+ * Host login. With the Google Sheets backend the key is verified by the Apps
+ * Script itself (it refuses to return any guest data without the right
+ * HOST_KEY), so nothing secret is shipped in the public site code. Without a
+ * backend, the only data is the one stored in this browser, so there is
+ * nothing to protect and any non-empty key opens the local dashboard.
+ */
+export async function unlockHost(key: string): Promise<boolean> {
+  const hostKey = key.trim();
+  if (!hostKey || typeof window === "undefined") return false;
+
+  if (SHEETS_WEBHOOK_URL) {
+    try {
+      const url = new URL(SHEETS_WEBHOOK_URL);
+      url.searchParams.set("hostKey", hostKey);
+      const res = await fetch(url.toString(), { cache: "no-store" });
+      if (!res.ok) return false;
+      const data = (await res.json()) as { records?: unknown };
+      if (!Array.isArray(data.records)) return false;
+    } catch {
+      return false;
+    }
+    window.sessionStorage.setItem(HOST_KEY_STORAGE, hostKey);
   }
+
+  window.sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
   return true;
 }
 
 export function lockHost(): void {
   if (typeof window !== "undefined") {
     window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    window.sessionStorage.removeItem(HOST_KEY_STORAGE);
   }
 }
 
@@ -97,28 +125,9 @@ function detectSource(): string {
   return /iPhone|Android/i.test(ua) ? "WhatsApp / SMS Direct" : "Direct Browser";
 }
 
-async function resolveApproxLocation(timezone: string): Promise<string> {
-  try {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 2400);
-    const res = await fetch("https://ipapi.co/json/", {
-      signal: controller.signal,
-    });
-    window.clearTimeout(timer);
-    if (res.ok) {
-      const data = (await res.json()) as {
-        city?: string;
-        region_code?: string;
-        country_code?: string;
-      };
-      const parts = [data.city, data.region_code, data.country_code].filter(
-        Boolean
-      );
-      if (parts.length > 0) return parts.join(", ");
-    }
-  } catch {
-    // Graceful fallback to timezone
-  }
+function resolveApproxLocation(timezone: string): string {
+  // Privacy: no third-party IP lookup. The time zone is enough to tell
+  // "local" guests from out-of-town ones.
   return timezone ? `Timezone: ${timezone}` : "Location unavailable";
 }
 
@@ -135,7 +144,7 @@ export async function logInviteVisit(guestName?: string): Promise<void> {
 
   const timezone =
     Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown";
-  const location = await resolveApproxLocation(timezone);
+  const location = resolveApproxLocation(timezone);
 
   const visit: VisitRecord = {
     id: generateId("visit"),
@@ -173,7 +182,7 @@ export async function listRsvpRecords(): Promise<RsvpRecord[]> {
   if (SHEETS_WEBHOOK_URL) {
     try {
       const url = new URL(SHEETS_WEBHOOK_URL);
-      if (SHEETS_SECRET) url.searchParams.set("secret", SHEETS_SECRET);
+      url.searchParams.set("hostKey", getHostKey());
       const res = await fetch(url.toString(), { cache: "no-store" });
       if (res.ok) {
         const data = (await res.json()) as {
@@ -206,7 +215,7 @@ export async function listVisitRecords(): Promise<VisitRecord[]> {
     try {
       const url = new URL(SHEETS_WEBHOOK_URL);
       url.searchParams.set("include", "visits");
-      if (SHEETS_SECRET) url.searchParams.set("secret", SHEETS_SECRET);
+      url.searchParams.set("hostKey", getHostKey());
       const res = await fetch(url.toString(), { cache: "no-store" });
       if (res.ok) {
         const data = (await res.json()) as { visits?: VisitRecord[] };
@@ -334,6 +343,7 @@ export async function removeRsvpRecord(id: string): Promise<boolean> {
         body: JSON.stringify({
           action: "delete",
           secret: SHEETS_SECRET,
+          hostKey: getHostKey(),
           id,
         }),
       });

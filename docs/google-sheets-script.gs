@@ -13,7 +13,14 @@
 
 var RSVP_SHEET_NAME = "RSVPs";
 var VISIT_SHEET_NAME = "Visits";
+// Optional. Sent by every guest's browser with RSVPs/visits, so it is NOT private:
+// it only filters out random spam. Leave "" to accept all writes.
 var SHARED_SECRET = "";
+
+// REQUIRED to read data. Pick a long random passphrase and type it on the host
+// dashboard (/admin) at login. It is never put in the public website code.
+// While it is "", reading guest data is refused for everyone.
+var HOST_KEY = "";
 
 var RSVP_HEADERS = [
   "id",
@@ -113,8 +120,12 @@ function readVisits_() {
   return visits;
 }
 
+function checkHostKey_(provided) {
+  return !!HOST_KEY && provided === HOST_KEY;
+}
+
 function doGet(e) {
-  if (!checkSecret_(e && e.parameter ? e.parameter.secret : "")) {
+  if (!checkHostKey_(e && e.parameter ? e.parameter.hostKey : "")) {
     return jsonOutput_({ error: "Unauthorized" });
   }
   return jsonOutput_({
@@ -149,6 +160,9 @@ function doPost(e) {
   var values = sheet.getDataRange().getValues();
 
   if (body.action === "delete" && body.id) {
+    if (!checkHostKey_(body.hostKey || "")) {
+      return jsonOutput_({ error: "Unauthorized" });
+    }
     for (var i = 1; i < values.length; i++) {
       if (String(values[i][0]) === String(body.id)) {
         sheet.deleteRow(i + 1);
