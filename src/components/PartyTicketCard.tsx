@@ -110,7 +110,7 @@ export function PartyTicketCard({
     ctx.fillStyle = "#ffe8ec";
     ctx.font = "20px sans-serif";
     ctx.fillText("104 Corapeake Way, Apex, NC 27539", 56, 404);
-    ctx.fillText("Ugly Christmas Sweaters Encouraged (Prizes!)", 56, 444);
+    ctx.fillText("Kids Games • Family Games • Veg & Non-Veg Feast", 56, 444);
 
     const finalize = () => {
       const link = document.createElement("a");
@@ -138,7 +138,7 @@ export function PartyTicketCard({
 
   const handleShareFriends = async () => {
     const shareUrl = window.location.origin + window.location.pathname;
-    const shareText = `🎄 We're going to Christmas at Manu & Minu's on Fri, Dec 25 (3–11 PM) in Apex! Open gifts at home, then join us for ugly sweaters, games & a feast: ${shareUrl}`;
+    const shareText = `🎄 We're going to Christmas at Manu & Minu's on Fri, Dec 25 (3–11 PM) in Apex! Open gifts at home, then join us for kids & family games and a festive feast: ${shareUrl}`;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -202,7 +202,7 @@ export function PartyTicketCard({
               </p>
             )}
             <p className="text-xs text-[#e3f2ea]">
-              104 Corapeake Way, Apex, NC 27539 • Ugly Sweater Contest!
+              104 Corapeake Way, Apex, NC 27539 • Kids &amp; Family Games!
             </p>
           </div>
 

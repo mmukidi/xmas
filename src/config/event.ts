@@ -15,7 +15,7 @@ export interface EventConfig {
   subtitle: string;
   hosts: string;
   greetingHeading: string;
-  uglySweaterHook: string;
+  partyHighlight: string;
   greetingParagraphs: string[];
   closingLine: string;
   dateIso: string;
@@ -40,16 +40,15 @@ export interface EventConfig {
 
 export const EVENT_CONFIG: EventConfig = {
   title: "Christmas at Manu & Minu's",
-  subtitle: "Ugly Sweaters, Games, Feast & Warm Holiday Cheer",
+  subtitle: "Kids Games, Family Games, Feast & Warm Holiday Joy",
   hosts: "Manu & Minu",
   greetingHeading: "Open Gifts at Home, Then Celebrate With Us at 3!",
-  uglySweaterHook:
-    "Ugly Christmas sweaters strongly encouraged — best sweater wins a prize (kids & adults)!",
+  partyHighlight: "Kids Games • Family Games • Veg & Non-Veg Feast • Music",
   greetingParagraphs: [
-    "Open gifts at home in the morning, then come celebrate Christmas Day with us starting at 3:00 PM! Our doors are wide open for an afternoon and evening filled with laughter, warmth, and the true joy of Christmas together.",
-    "Break out your best ugly Christmas sweater for our prize contest, jump into kids' and family games, and enjoy a hearty Veg & Non-Veg holiday feast with great music until 11 PM.",
+    "Open gifts at home in the morning, then come celebrate Christmas Day with us starting at 3:00 PM! Under the light of the Christmas Star, we open our doors and our hearts to share the warmth, peace, and joy of Christmas with the people we treasure most.",
+    "We'll kick off the afternoon with joyful kids' games and lively family games for everyone, gather around a delicious Veg & Non-Veg holiday feast, and celebrate with music, warmth, and laughter until 11:00 PM.",
   ],
-  closingLine: "Can't wait to celebrate with you,",
+  closingLine: "With love, blessings & Christmas joy,",
   dateIso: "2026-12-25T15:00:00-05:00",
   endDateIso: "2026-12-25T23:00:00-05:00",
   dateDisplay: "Friday, December 25, 2026",
@@ -68,10 +67,7 @@ export const EVENT_CONFIG: EventConfig = {
   },
   practicalDetails: [
     { label: "RSVP By", value: "Sunday, Dec 20, 2026" },
-    {
-      label: "Dress Code",
-      value: "Ugly Christmas Sweaters & Festive Cozy (Prize for best sweater!)",
-    },
+    { label: "Dress Code", value: "Festive Christmas Cozy & Holiday Colors" },
     { label: "Setting", value: "Cozy Indoors (warm living & dining spaces)" },
     { label: "Parking", value: "Free driveway & street parking on Corapeake Way" },
     { label: "Kids Games", value: "All ages welcome (toddlers through teens)" },
@@ -88,16 +84,16 @@ export const EVENT_CONFIG: EventConfig = {
     {
       time: "3:00 PM",
       badge: "Kids • All Ages",
-      title: "Kids Christmas Games & Sweater Parade",
+      title: "Kids Christmas Games & Activities",
       description:
-        "Holiday treasure hunt, crafts, giggles, and our kids' ugly-sweater mini parade with prizes!",
+        "Holiday treasure hunt, festive crafts, giggles, and fun prizes to kick off Christmas afternoon!",
     },
     {
       time: "4:30 PM",
       badge: "Family Fun",
-      title: "Family Games & Best Sweater Contest",
+      title: "Family Games & Holiday Challenges",
       description:
-        "Lively team games, Christmas trivia, and crowning the Best Ugly Sweater winners!",
+        "Lively team challenges, Christmas trivia, and laugh-out-loud family games for everyone.",
     },
     {
       time: "6:30 PM",
@@ -115,9 +111,9 @@ export const EVENT_CONFIG: EventConfig = {
     },
   ],
   calendarDescription:
-    "Christmas at Manu & Minu's! Open gifts at home, then join us Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Ugly sweaters encouraged (prizes!). Cozy indoors, free driveway/street parking, kids games (all ages), family games, Veg & Non-Veg dinner & optional $20 gift swap.",
+    "Christmas at Manu & Minu's! Open gifts at home, then join us Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Cozy indoors, free driveway/street parking, kids games (all ages), family games, Veg & Non-Veg dinner & optional $20 gift swap.",
   whatsappTemplate:
-    "🎄✨ Merry Christmas, {guest}! Open gifts at home, then come celebrate Christmas at Manu & Minu's on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539! Ugly sweaters encouraged (best sweater wins a prize!). Open your invitation & RSVP by Dec 20: {link}",
+    "🎄✨ Merry Christmas, {guest}! Open gifts at home, then come celebrate Christmas at Manu & Minu's on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539! Join us for kids & family games, a festive Veg & Non-Veg feast, and holiday cheer. Open your invitation & RSVP by Dec 20: {link}",
 };
 
 export function getSiteUrl(): string {

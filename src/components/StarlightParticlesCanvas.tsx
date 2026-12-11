@@ -86,9 +86,16 @@ export function StarlightParticlesCanvas({
         if (e.x < -10) e.x = width + 10;
 
         const twinkle = 0.65 + Math.sin(tick * 2.4 + e.phase) * 0.35;
+        // Softly dim embers over the upper-center portrait area so faces stay crystal clear
+        const inFaceZone =
+          e.x > width * 0.28 &&
+          e.x < width * 0.72 &&
+          e.y > height * 0.14 &&
+          e.y < height * 0.56;
+        const zoneFactor = inFaceZone ? 0.18 : 1;
         ctx.beginPath();
         ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `${e.color} ${e.opacity * twinkle})`;
+        ctx.fillStyle = `${e.color} ${e.opacity * twinkle * zoneFactor})`;
         ctx.fill();
       }
 
@@ -109,7 +116,7 @@ export function StarlightParticlesCanvas({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-5 h-full w-full"
+      className="pointer-events-none fixed inset-0 z-[12] h-full w-full"
     />
   );
 }

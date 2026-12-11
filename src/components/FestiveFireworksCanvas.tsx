@@ -87,8 +87,19 @@ export function FestiveFireworksCanvas({
 
     const launchRocket = (preferredX?: number, mega = false) => {
       const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
-      const startX = preferredX ?? width * (0.14 + Math.random() * 0.72);
-      const targetY = height * (mega ? 0.14 + Math.random() * 0.34 : 0.12 + Math.random() * 0.3);
+      // Ambient rockets frame the left/right edges & high sky so Manu & Minu's faces stay clear;
+      // mega celebration rockets burst gloriously across the entire sky!
+      const sideX = isMobile
+        ? Math.random() < 0.5
+          ? width * (0.05 + Math.random() * 0.09)
+          : width * (0.86 + Math.random() * 0.09)
+        : Math.random() < 0.5
+          ? width * (0.08 + Math.random() * 0.18)
+          : width * (0.74 + Math.random() * 0.18);
+      const startX =
+        preferredX ??
+        (mega ? width * (0.14 + Math.random() * 0.72) : sideX);
+      const targetY = height * (mega ? 0.14 + Math.random() * 0.32 : isMobile ? 0.06 + Math.random() * 0.1 : 0.09 + Math.random() * 0.18);
       const travelY = height * 0.94 - targetY;
       const speedY = -(Math.sqrt(travelY * 0.15) + (mega ? 3.0 : 2.3));
 
@@ -238,7 +249,7 @@ export function FestiveFireworksCanvas({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10 h-full w-full"
+      className="pointer-events-none fixed inset-0 z-[14] h-full w-full"
     />
   );
 }

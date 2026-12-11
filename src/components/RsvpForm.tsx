@@ -192,8 +192,8 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
               </h3>
 
               <p className="mx-auto mt-2.5 max-w-md text-base leading-relaxed text-[#4f1d27]">
-                The ugly sweaters, games, and Christmas cheer won&apos;t feel
-                quite complete without you! Wishing you and your family a
+                The family games, festive feast, and Christmas cheer won&apos;t
+                feel quite complete without you! Wishing you and your family a
                 joyful, bright holiday season.
               </p>
 
@@ -389,7 +389,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder={
                   status === "yes"
-                    ? "Quick note or sweater contest trash-talk (optional)..."
+                    ? "Leave a quick Christmas note for Manu & Minu (optional)..."
                     : "Leave a warm Christmas wish for Manu & Minu (optional)..."
                 }
                 className="w-full rounded-xl border border-[#cbb79b] bg-white px-3.5 py-2.5 text-base text-[#2b0710] outline-none placeholder:text-[#7c5c63] focus:border-[#871124]"

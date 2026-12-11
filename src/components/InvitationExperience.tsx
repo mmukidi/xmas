@@ -176,8 +176,8 @@ export function InvitationExperience() {
         </a>
       </div>
 
-      {/* Main Pinned Still-Page Experience */}
-      <main className="relative z-20">
+      {/* Main Pinned Still-Page Experience (no wrapper z-index so z-[12..14] fireworks shine above backdrops & below cards) */}
+      <main className="relative">
         <PinnedTheaterStage
           guestName={guestName}
           onYesCelebrate={triggerCelebration}
