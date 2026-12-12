@@ -403,7 +403,7 @@ export function AdminDashboard() {
               Minu &amp; Manu&apos;s Christmas Party — Dec 25
             </h1>
             <p className="text-xs font-medium text-slate-600">
-              104 Corapeake Way, Apex, NC 27539 • 3:00 PM – 11:00 PM EST
+              104 Corapeake Way, Apex, NC 27539 • 4:00 PM – 11:00 PM EST
             </p>
           </div>
 

@@ -37,7 +37,7 @@ export function PartyTicketCard({
   const totalNonVeg = record.adultsNonVeg + record.kidsNonVeg;
 
   useEffect(() => {
-    const ticketPayload = `Christmas at Minu & Manu's | Guest: ${record.name} | Admit: ${record.totalGuests} (${totalVeg} Veg, ${totalNonVeg} Non-Veg) | Dec 25, 3-11 PM | 104 Corapeake Way, Apex, NC`;
+    const ticketPayload = `Christmas at Minu & Manu's | Guest: ${record.name} | Admit: ${record.totalGuests} (${totalVeg} Veg, ${totalNonVeg} Non-Veg) | Dec 25, 4-11 PM | 104 Corapeake Way, Apex, NC`;
     QRCode.toDataURL(ticketPayload, {
       width: 220,
       margin: 1,
@@ -105,7 +105,7 @@ export function PartyTicketCard({
 
     ctx.fillStyle = "#f3d78e";
     ctx.font = "bold 22px sans-serif";
-    ctx.fillText("Friday, December 25, 2026  •  3:00 – 11:00 PM", 56, 366);
+    ctx.fillText("Friday, December 25, 2026  •  4:00 – 11:00 PM", 56, 366);
 
     ctx.fillStyle = "#ffe8ec";
     ctx.font = "20px sans-serif";
@@ -138,7 +138,7 @@ export function PartyTicketCard({
 
   const handleShareFriends = async () => {
     const shareUrl = window.location.origin + window.location.pathname;
-    const shareText = `🎄 We're going to Christmas at Minu & Manu's on Fri, Dec 25 (3–11 PM) in Apex! Come celebrate with kids & family games, Veg & Non-Veg food, wine & drinks, and dance music: ${shareUrl}`;
+    const shareText = `🎄 We're going to Christmas at Minu & Manu's on Fri, Dec 25 (4–11 PM) in Apex! Come celebrate with kids & family games, Veg & Non-Veg food, wine & drinks, and dance music: ${shareUrl}`;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -186,7 +186,7 @@ export function PartyTicketCard({
           <div className="space-y-1.5 text-center sm:text-left">
             <p className="text-[11px] font-bold tracking-[0.2em] text-[#f3d78e] uppercase">
               Admit {record.totalGuests}{" "}
-              {record.totalGuests === 1 ? "Guest" : "Guests"} • Dec 25 • 3–11 PM
+              {record.totalGuests === 1 ? "Guest" : "Guests"} • Dec 25 • 4–11 PM
             </p>
             <p className="font-serif-display text-2xl font-bold text-white">
               {record.name}

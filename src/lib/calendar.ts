@@ -41,7 +41,7 @@ export function buildIcsContent(): string {
     "BEGIN:VALARM",
     "TRIGGER:-P1D",
     "ACTION:DISPLAY",
-    `DESCRIPTION:${escapeIcsText("Reminder: Minu & Manu's Christmas Party is tomorrow at 3:00 PM!")}`,
+    `DESCRIPTION:${escapeIcsText("Reminder: Minu & Manu's Christmas Party is tomorrow at 4:00 PM!")}`,
     "END:VALARM",
     "BEGIN:VALARM",
     "TRIGGER:-PT2H",

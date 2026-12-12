@@ -156,7 +156,7 @@ export function RealisticChristmasDoor({
                 Minu &amp; Manu are saving a special place for you at our Christmas celebration!
               </p>
               <p className="mt-0.5 text-xs font-semibold tracking-wide text-[#f3d78e]">
-                Fri, Dec 25 • 3:00 – 11:00 PM • Apex, NC
+                Fri, Dec 25 • 4:00 – 11:00 PM • Apex, NC
               </p>
             </>
           ) : (
@@ -169,7 +169,7 @@ export function RealisticChristmasDoor({
                 <span className="gold-shimmer">Merry Christmas</span>
               </h2>
               <p className="mt-1 text-sm font-semibold text-[#fff2cc]">
-                Fri, Dec 25 • 3:00 – 11:00 PM • Apex, NC
+                Fri, Dec 25 • 4:00 – 11:00 PM • Apex, NC
               </p>
             </>
           )}

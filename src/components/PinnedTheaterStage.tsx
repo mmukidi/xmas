@@ -474,7 +474,7 @@ export function PinnedTheaterStage({
                 <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-xs font-semibold text-[#fff2cc]">
                   <span className="inline-flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5 text-[#f3d78e]" />
-                    Fri, Dec 25 • 3–11 PM
+                    Fri, Dec 25 • 4–11 PM
                   </span>
                   <span className="text-[#f3d78e]">✦</span>
                   <span className="inline-flex items-center gap-1">
@@ -647,7 +647,7 @@ export function PinnedTheaterStage({
                   <p className="mb-2 text-[11px] font-bold tracking-[0.22em] text-[#fff2cc] uppercase">
                     {countdown?.passed
                       ? "It's Christmas Party Time!"
-                      : "Counting Down to Fri, Dec 25 • 3:00 PM"}
+                      : "Counting Down to Fri, Dec 25 • 4:00 PM"}
                   </p>
                   <div className="grid grid-cols-4 gap-2 sm:gap-3">
                     {[
@@ -700,7 +700,7 @@ export function PinnedTheaterStage({
               </p>
             )}
             <p className="inline-flex items-center gap-1.5 rounded-full border border-white/28 bg-[#a80f18]/72 px-3.5 py-0.5 text-[11px] font-bold tracking-[0.2em] text-[#fff2cc] uppercase backdrop-blur-xl">
-              ✦ Friday, Dec 25 • 3:00 PM – 11:00 PM ✦
+              ✦ Friday, Dec 25 • 4:00 PM – 11:00 PM ✦
             </p>
             <h2 className="font-serif-display mt-1 text-3xl font-bold text-white drop-shadow-md sm:text-5xl">
               {guestName ? (

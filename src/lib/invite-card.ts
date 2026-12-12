@@ -2,8 +2,8 @@ import { assetPath } from "@/lib/assets";
 
 /**
  * Generates a high-resolution 1200x630 personalized Christmas invitation thumbnail card
- * featuring the guest/family name, Minu & Manu's portrait, and a warm short invite message
- * for sharing directly on WhatsApp or downloading as PNG.
+ * featuring the guest/family name in large prominent typography, Minu & Manu's studio
+ * Christmas portrait, and a warm short invite message for sharing on WhatsApp.
  */
 export async function generatePersonalizedInviteCard(
   guestName: string
@@ -28,12 +28,11 @@ export async function generatePersonalizedInviteCard(
 
   // Warm champagne glow
   const glow = ctx.createRadialGradient(840, 260, 20, 840, 260, 420);
-  glow.addColorStop(0, "rgba(243, 215, 142, 0.22)");
+  glow.addColorStop(0, "rgba(243, 215, 142, 0.24)");
   glow.addColorStop(1, "rgba(243, 215, 142, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  // Ornate double gold border
   const roundRect = (
     x: number,
     y: number,
@@ -50,8 +49,9 @@ export async function generatePersonalizedInviteCard(
     ctx.closePath();
   };
 
+  // Ornate double gold border
   roundRect(20, 20, W - 40, H - 40, 24);
-  ctx.strokeStyle = "rgba(243, 215, 142, 0.85)";
+  ctx.strokeStyle = "rgba(243, 215, 142, 0.88)";
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
@@ -60,11 +60,11 @@ export async function generatePersonalizedInviteCard(
   ctx.lineWidth = 1.2;
   ctx.stroke();
 
-  // Left side: Minu & Manu portrait in gold border
-  const px = 64;
-  const py = 76;
-  const pw = 374;
-  const ph = 478;
+  // Left side: Minu & Manu's studio Christmas portrait in gold border
+  const px = 58;
+  const py = 68;
+  const pw = 386;
+  const ph = 494;
 
   roundRect(px - 5, py - 5, pw + 10, ph + 10, 26);
   ctx.fillStyle = "#f3d78e";
@@ -91,10 +91,10 @@ export async function generatePersonalizedInviteCard(
     let sh = img.height;
     if (imgRatio > boxRatio) {
       sw = img.height * boxRatio;
-      sx = (img.width - sw) * 0.42;
+      sx = (img.width - sw) * 0.48;
     } else {
       sh = img.width / boxRatio;
-      sy = (img.height - sh) * 0.14;
+      sy = (img.height - sh) * 0.08;
     }
     ctx.drawImage(img, sx, sy, sw, sh, px, py, pw, ph);
     ctx.restore();
@@ -104,67 +104,97 @@ export async function generatePersonalizedInviteCard(
     ctx.fill();
   }
 
-  // Right side personalized text
+  // Right side: Prominent large Guest Name + Christmas at Minu & Manu's
   const tx = 486;
+  const maxTextW = W - tx - 56;
   const cleanGuest = guestName.trim();
 
-  // Personalized golden crest pill
-  const pillLabel = cleanGuest
-    ? `SPECIALLY FOR ${cleanGuest.toUpperCase()}`
-    : "YOU'RE SPECIALLY INVITED  •  DEC 25";
-  ctx.font = "bold 19px sans-serif";
-  const measuredPill = Math.min(640, ctx.measureText(pillLabel).width + 44);
-  roundRect(tx, 78, measuredPill, 42, 21);
-  ctx.fillStyle = "rgba(18, 74, 48, 0.92)";
-  ctx.fill();
-  ctx.strokeStyle = "#f3d78e";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+  if (cleanGuest) {
+    // Eyebrow badge
+    const eyebrow = "✦  SPECIAL INVITATION FOR  ✦";
+    ctx.font = "bold 18px sans-serif";
+    const pillW = ctx.measureText(eyebrow).width + 38;
+    roundRect(tx, 66, pillW, 38, 19);
+    ctx.fillStyle = "rgba(18, 74, 48, 0.94)";
+    ctx.fill();
+    ctx.strokeStyle = "#f3d78e";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#fff2cc";
+    ctx.fillText(eyebrow, tx + 19, 91);
 
-  ctx.fillStyle = "#fff2cc";
-  ctx.fillText(pillLabel.slice(0, 44), tx + 22, 106);
+    // LARGE BOLD SHIMMERING GOLD GUEST NAME (auto-scales smoothly for long family names)
+    let nameSize = 62;
+    ctx.font = `italic bold ${nameSize}px Georgia, serif`;
+    while (ctx.measureText(cleanGuest).width > maxTextW && nameSize > 34) {
+      nameSize -= 2;
+      ctx.font = `italic bold ${nameSize}px Georgia, serif`;
+    }
+    ctx.fillStyle = "#fff2cc";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+    ctx.shadowBlur = 12;
+    ctx.fillText(cleanGuest, tx, 174);
+    ctx.shadowBlur = 0;
 
-  // Main Title
+    // Gold accent divider under Guest Name
+    ctx.fillStyle = "#f3d78e";
+    ctx.fillRect(tx, 196, 220, 3);
+
+    // Event Title
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 40px Georgia, serif";
+    ctx.fillText("Christmas at Minu & Manu's", tx, 254);
+
+    // Warm short message
+    ctx.fillStyle = "#ffe9e9";
+    ctx.font = "600 24px sans-serif";
+    ctx.fillText("Come celebrate Christmas Day with us!", tx, 298);
+  } else {
+    const eyebrow = "✦  YOU'RE SPECIALLY INVITED  •  DEC 25  ✦";
+    ctx.font = "bold 19px sans-serif";
+    const pillW = ctx.measureText(eyebrow).width + 38;
+    roundRect(tx, 76, pillW, 40, 20);
+    ctx.fillStyle = "rgba(18, 74, 48, 0.94)";
+    ctx.fill();
+    ctx.strokeStyle = "#f3d78e";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#fff2cc";
+    ctx.fillText(eyebrow, tx + 19, 102);
+
+    ctx.fillStyle = "#fffaf2";
+    ctx.font = "bold 56px Georgia, serif";
+    ctx.fillText("Christmas at", tx, 186);
+
+    ctx.fillStyle = "#f3d78e";
+    ctx.font = "bold 62px Georgia, serif";
+    ctx.fillText("Minu & Manu's", tx, 254);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "600 24px sans-serif";
+    ctx.fillText("Come celebrate Christmas Day with us!", tx, 304);
+  }
+
+  // Date, Location & Highlights (4:00 – 11:00 PM)
   ctx.fillStyle = "#fffaf2";
-  ctx.font = "bold 56px Georgia, serif";
-  ctx.fillText("Christmas at", tx, 186);
-
-  ctx.fillStyle = "#f3d78e";
-  ctx.font = "bold 62px Georgia, serif";
-  ctx.fillText("Minu & Manu's", tx, 254);
-
-  // Short personalized greeting line
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "600 24px sans-serif";
-  const shortLine = cleanGuest
-    ? `${cleanGuest}, come celebrate with us!`
-    : "Come celebrate Christmas Day with us!";
-  ctx.fillText(shortLine.slice(0, 48), tx, 308);
-
-  // Gold divider
-  ctx.fillStyle = "#f3d78e";
-  ctx.fillRect(tx, 332, 190, 3);
-
-  // Date, Location & Highlights
-  ctx.fillStyle = "#fffaf2";
-  ctx.font = "bold 26px sans-serif";
-  ctx.fillText("Friday, Dec 25  •  3:00 – 11:00 PM", tx, 382);
+  ctx.font = "bold 28px sans-serif";
+  ctx.fillText("Friday, Dec 25  •  4:00 – 11:00 PM", tx, 368);
 
   ctx.fillStyle = "#ffe6e6";
-  ctx.font = "22px sans-serif";
-  ctx.fillText("104 Corapeake Way, Apex, NC 27539", tx, 420);
+  ctx.font = "23px sans-serif";
+  ctx.fillText("104 Corapeake Way, Apex, NC 27539", tx, 408);
 
   ctx.fillStyle = "#fff2cc";
   ctx.font = "600 22px sans-serif";
-  ctx.fillText("Games  •  Food, Wine & Drinks  •  Music & Dance", tx, 458);
+  ctx.fillText("Games  •  Food, Wine & Drinks  •  Music & Dance", tx, 448);
 
   // Gold CTA pill
-  roundRect(tx, 492, 368, 56, 28);
+  roundRect(tx, 486, 376, 58, 29);
   ctx.fillStyle = "#eed084";
   ctx.fill();
   ctx.fillStyle = "#360508";
-  ctx.font = "bold 20px sans-serif";
-  ctx.fillText("TAP LINK TO OPEN & RSVP", tx + 42, 527);
+  ctx.font = "bold 21px sans-serif";
+  ctx.fillText("TAP LINK TO OPEN & RSVP", tx + 44, 522);
 
   const dataUrl = canvas.toDataURL("image/png");
   const blob = await new Promise<Blob | null>((resolve) =>

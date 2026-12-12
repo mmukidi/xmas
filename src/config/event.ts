@@ -57,11 +57,11 @@ export const EVENT_CONFIG: EventConfig = {
     "We'll have fun kids games and family games, food available with wine and drinks, and plenty of music, dance, and party cheer all evening long.",
   ],
   closingLine: "With love, blessings & Christmas joy,",
-  dateIso: "2026-12-25T15:00:00-05:00",
+  dateIso: "2026-12-25T16:00:00-05:00",
   endDateIso: "2026-12-25T23:00:00-05:00",
   dateDisplay: "Friday, December 25, 2026",
-  shortDatePill: "Fri Dec 25 · 3–11 PM · Apex",
-  timeDisplay: "3:00 PM – 11:00 PM EST",
+  shortDatePill: "Fri Dec 25 · 4–11 PM · Apex",
+  timeDisplay: "4:00 PM – 11:00 PM EST",
   rsvpDeadline: "December 20, 2026",
   venue: {
     name: "Minu & Manu's Home",
@@ -86,21 +86,21 @@ export const EVENT_CONFIG: EventConfig = {
   ],
   schedule: [
     {
-      time: "3:00 PM",
+      time: "4:00 PM",
       badge: "Kids",
       title: "Kids Games",
       description:
         "Fun holiday games and playful activities for kids of all ages.",
     },
     {
-      time: "4:30 PM",
+      time: "5:15 PM",
       badge: "Family",
       title: "Family Games",
       description:
         "Lively team games, trivia, and fun challenges for the whole family.",
     },
     {
-      time: "6:30 PM",
+      time: "6:45 PM",
       badge: "Food & Drinks",
       title: "Food, Wine & Drinks",
       description:
@@ -115,7 +115,7 @@ export const EVENT_CONFIG: EventConfig = {
     },
   ],
   calendarDescription:
-    "Christmas at Minu & Manu's! Join family and friends on Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Kids games, family games, Veg & Non-Veg food available with wine and drinks, plus music and dance! Dress code: Red, Green, or festive sweaters.",
+    "Christmas at Minu & Manu's! Join family and friends on Friday, Dec 25 from 4:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Kids games, family games, Veg & Non-Veg food available with wine and drinks, plus music and dance! Dress code: Red, Green, or festive sweaters.",
   whatsappTemplate:
     "🎄✨ Merry Christmas, {guest}! Minu & Manu warmly invite you to our Christmas Party on {date} ({time}) at 104 Corapeake Way, Apex, NC. Kids & family games, food, wine, drinks, music & dance! Open your personal invite & RSVP by Dec 20: {link}",
 };
