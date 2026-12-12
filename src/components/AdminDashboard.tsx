@@ -14,6 +14,7 @@ import {
   ExternalLink,
   Eye,
   Globe,
+  Image as ImageIcon,
   Leaf,
   Link2,
   Loader2,
@@ -23,6 +24,7 @@ import {
   QrCode,
   RefreshCw,
   Search,
+  Share2,
   Smartphone,
   Trash2,
   UserCheck,
@@ -33,6 +35,7 @@ import {
 import { EVENT_CONFIG, formatNameToSlug } from "@/config/event";
 import { BASE_PATH } from "@/lib/assets";
 import {
+  clearAllLocalData,
   computeRsvpStats,
   downloadRsvpsCsv,
   downloadVisitsCsv,
@@ -44,6 +47,7 @@ import {
   removeRsvpRecord,
   unlockHost,
 } from "@/lib/client-rsvp";
+import { generatePersonalizedInviteCard } from "@/lib/invite-card";
 import type { RsvpRecord, RsvpStats, VisitRecord } from "@/lib/types";
 
 type ActiveTab = "summary" | "rsvps" | "opens" | "share";
@@ -85,6 +89,8 @@ export function AdminDashboard() {
     "Sarah & Alex\nThe Patel Family\nDavid Chen"
   );
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
+  const [cardPreviewUrl, setCardPreviewUrl] = useState<string>("");
+  const [cardBlob, setCardBlob] = useState<Blob | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -234,16 +240,91 @@ export function AdminDashboard() {
     [bulkGuests]
   );
 
+  useEffect(() => {
+    let active = true;
+    generatePersonalizedInviteCard(singleGuest)
+      .then(({ dataUrl, blob }) => {
+        if (active) {
+          setCardPreviewUrl(dataUrl);
+          setCardBlob(blob);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [singleGuest]);
+
+  const handleClearAllData = async () => {
+    if (
+      !window.confirm(
+        "Clear all saved RSVPs and link-open logs from this browser? This resets all counts to 0."
+      )
+    ) {
+      return;
+    }
+    clearAllLocalData();
+    await fetchAllData();
+  };
+
+  const handleShareCardAndLink = async () => {
+    const shareText = buildShareMessage(singleGuest);
+    const shareUrl = buildInviteUrl(singleGuest);
+    const slug = formatNameToSlug(singleGuest) || "invite";
+    if (cardBlob && typeof navigator !== "undefined" && navigator.share) {
+      const file = new File([cardBlob], `minu-manu-invite-${slug}.png`, {
+        type: "image/png",
+      });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: singleGuest.trim()
+              ? `Christmas Invite for ${singleGuest.trim()}`
+              : EVENT_CONFIG.title,
+            text: shareText,
+            files: [file],
+          });
+          return;
+        } catch {
+          // User cancelled or unsupported; fall through to download + copy
+        }
+      }
+    }
+    if (cardPreviewUrl) {
+      const link = document.createElement("a");
+      link.download = `minu-manu-invite-${slug}.png`;
+      link.href = cardPreviewUrl;
+      link.click();
+    }
+    await copyText("single-card", shareText);
+    if (!cardPreviewUrl) {
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(shareText || shareUrl)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    }
+  };
+
+  const handleDownloadBulkCard = async (guest: string) => {
+    const { dataUrl } = await generatePersonalizedInviteCard(guest);
+    if (!dataUrl) return;
+    const link = document.createElement("a");
+    link.download = `minu-manu-invite-${formatNameToSlug(guest) || "guest"}.png`;
+    link.href = dataUrl;
+    link.click();
+  };
+
   /* === HIGH-CONTRAST LOGIN SCREEN === */
   if (!authenticated) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#23060c] px-4 py-12 font-sans text-slate-900">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#2c0406] px-4 py-12 font-sans text-slate-900">
         <div className="w-full max-w-md rounded-3xl border-2 border-[#f3d78e] bg-white p-8 shadow-2xl">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#871124] text-white shadow-md">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#c4121d] text-white shadow-md">
             <Lock className="h-6 w-6" />
           </div>
           <p className="text-center text-xs font-bold tracking-widest text-[#134a31] uppercase">
-            Manu &amp; Minu Host Portal
+            Minu &amp; Manu Host Portal
           </p>
           <h1 className="mt-1 text-center text-2xl font-extrabold text-slate-900">
             Christmas Party Dashboard
@@ -319,7 +400,7 @@ export function AdminDashboard() {
               )}
             </div>
             <h1 className="mt-1.5 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-              Manu &amp; Minu&apos;s Christmas Party — Dec 25
+              Minu &amp; Manu&apos;s Christmas Party — Dec 25
             </h1>
             <p className="text-xs font-medium text-slate-600">
               104 Corapeake Way, Apex, NC 27539 • 3:00 PM – 11:00 PM EST
@@ -348,10 +429,18 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={() => downloadRsvpsCsv(records)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#871124] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#a6172d]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#c4121d] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#df1b27]"
             >
               <Download className="h-3.5 w-3.5" />
               Export RSVPs CSV
+            </button>
+            <button
+              type="button"
+              onClick={handleClearAllData}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-800 transition hover:bg-rose-100"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Clear Data
             </button>
             <button
               type="button"
@@ -985,6 +1074,47 @@ export function AdminDashboard() {
                     </a>
                   </div>
                 </div>
+                {cardPreviewUrl && (
+                  <div className="space-y-2.5 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#c4121d] uppercase">
+                        <ImageIcon className="h-3.5 w-3.5" />
+                        Personalized Invite Thumbnail Card
+                      </span>
+                      <span className="text-[11px] font-semibold text-slate-500">
+                        1200×630 PNG
+                      </span>
+                    </div>
+                    <img
+                      src={cardPreviewUrl}
+                      alt={`Personalized Christmas invitation thumbnail for ${singleGuest || "Guest"}`}
+                      className="w-full rounded-xl border border-slate-200 shadow-md"
+                    />
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={handleShareCardAndLink}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#c4121d] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#df1b27]"
+                      >
+                        <Share2 className="h-3.5 w-3.5" />
+                        {copiedKey === "single-card"
+                          ? "Downloaded + Text Copied!"
+                          : "Share Thumbnail + Link"}
+                      </button>
+                      <a
+                        href={cardPreviewUrl}
+                        download={`minu-manu-invite-${
+                          formatNameToSlug(singleGuest) || "invite"
+                        }.png`}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Download Thumbnail (.png)
+                      </a>
+                    </div>
+                  </div>
+                )}
+
                 {qrDataUrl && (
                   <div className="flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row">
                     <img
@@ -994,10 +1124,10 @@ export function AdminDashboard() {
                     />
                     <a
                       href={qrDataUrl}
-                      download={`manu-minu-xmas-${
+                      download={`minu-manu-xmas-${
                         formatNameToSlug(singleGuest) || "invite"
                       }.png`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#871124] px-4 py-2 text-xs font-bold text-[#871124] hover:bg-[#871124] hover:text-white"
+                      className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#c4121d] px-4 py-2 text-xs font-bold text-[#c4121d] hover:bg-[#c4121d] hover:text-white"
                     >
                       <Download className="h-3.5 w-3.5" />
                       Download QR (.png)
@@ -1045,6 +1175,14 @@ export function AdminDashboard() {
                           className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800"
                         >
                           {copiedKey === `${key}-url` ? "Copied!" : "Link"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadBulkCard(guest)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-[#9e0e16]"
+                        >
+                          <ImageIcon className="h-3 w-3" />
+                          Card
                         </button>
                         <button
                           type="button"

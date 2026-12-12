@@ -80,7 +80,7 @@ export function InvitationExperience() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6 sm:py-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="truncate font-serif-display text-base font-bold tracking-wide text-[#fff2cc] sm:text-lg">
-              ✦ {EVENT_CONFIG.title}
+              ✦ {guestName ? `For ${guestName}` : EVENT_CONFIG.title}
             </span>
             {/* Desktop Always-Visible Sticky Party Details Pill */}
             <a

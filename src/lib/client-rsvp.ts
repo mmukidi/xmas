@@ -5,10 +5,46 @@ import {
   type VisitRecord,
 } from "@/lib/types";
 
-const RSVP_STORAGE_KEY = "xmas_rsvps_v2";
-const VISIT_STORAGE_KEY = "xmas_visits_v1";
-const VISIT_SESSION_LOGGED_KEY = "xmas_visit_logged_session_v1";
+// Finalized v3/v2 storage keys — automatically clears older test RSVPs & visit logs
+const RSVP_STORAGE_KEY = "xmas_rsvps_v3";
+const VISIT_STORAGE_KEY = "xmas_visits_v2";
+const VISIT_SESSION_LOGGED_KEY = "xmas_visit_logged_session_v2";
 const ADMIN_SESSION_KEY = "xmas_host_unlocked_v1";
+const LEGACY_KEYS_TO_PURGE = [
+  "xmas_rsvps_v1",
+  "xmas_rsvps_v2",
+  "xmas_visits_v1",
+  "xmas_visit_logged_session_v1",
+];
+
+let legacyPurged = false;
+function purgeLegacyTestDataOnce(): void {
+  if (legacyPurged || typeof window === "undefined") return;
+  legacyPurged = true;
+  try {
+    for (const key of LEGACY_KEYS_TO_PURGE) {
+      window.localStorage.removeItem(key);
+      window.sessionStorage.removeItem(key);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearAllLocalData(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(RSVP_STORAGE_KEY);
+    window.localStorage.removeItem(VISIT_STORAGE_KEY);
+    window.sessionStorage.removeItem(VISIT_SESSION_LOGGED_KEY);
+    for (const key of LEGACY_KEYS_TO_PURGE) {
+      window.localStorage.removeItem(key);
+      window.sessionStorage.removeItem(key);
+    }
+  } catch {
+    // ignore
+  }
+}
 
 const SHEETS_WEBHOOK_URL =
   process.env.NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL || "";
@@ -24,6 +60,7 @@ function generateId(prefix: string): string {
 
 function readLocal<T>(key: string): T[] {
   if (typeof window === "undefined") return [];
+  purgeLegacyTestDataOnce();
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return [];
@@ -450,7 +487,7 @@ export function downloadRsvpsCsv(records: RsvpRecord[]): void {
       .map(csvEscape)
       .join(",")
   );
-  triggerCsvDownload("manu-minu-rsvps.csv", [headers.join(","), ...rows].join("\r\n"));
+  triggerCsvDownload("minu-manu-rsvps.csv", [headers.join(","), ...rows].join("\r\n"));
 }
 
 export function downloadVisitsCsv(
@@ -486,7 +523,7 @@ export function downloadVisitsCsv(
       .join(",");
   });
   triggerCsvDownload(
-    "manu-minu-link-opens.csv",
+    "minu-manu-link-opens.csv",
     [headers.join(","), ...rows].join("\r\n")
   );
 }

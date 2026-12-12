@@ -198,7 +198,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
               </p>
 
               <p className="font-serif-display mt-3 text-xl font-semibold text-[#134a31] italic">
-                — With love, Manu &amp; Minu 🎄✨
+                — With love, Minu &amp; Manu 🎄✨
               </p>
 
               <button
@@ -397,8 +397,8 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder={
                   status === "yes"
-                    ? "Leave a quick Christmas note for Manu & Minu (optional)..."
-                    : "Leave a warm Christmas wish for Manu & Minu (optional)..."
+                    ? "Leave a quick Christmas note for Minu & Manu (optional)..."
+                    : "Leave a warm Christmas wish for Minu & Manu (optional)..."
                 }
                 className="w-full rounded-xl border border-[#cbb79b] bg-white px-3.5 py-2.5 text-base text-[#2b0710] outline-none placeholder:text-[#7c5c63] focus:border-[#871124]"
               />
@@ -430,7 +430,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
               ) : status === "yes" ? (
                 "Confirm & Get My Party Ticket 🎉"
               ) : status === "no" ? (
-                "Send Wishes to Manu & Minu 💛"
+                "Send Wishes to Minu & Manu 💛"
               ) : (
                 "Choose Yes or No Above to RSVP"
               )}

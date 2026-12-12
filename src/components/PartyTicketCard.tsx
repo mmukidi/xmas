@@ -37,7 +37,7 @@ export function PartyTicketCard({
   const totalNonVeg = record.adultsNonVeg + record.kidsNonVeg;
 
   useEffect(() => {
-    const ticketPayload = `Christmas at Manu & Minu's | Guest: ${record.name} | Admit: ${record.totalGuests} (${totalVeg} Veg, ${totalNonVeg} Non-Veg) | Dec 25, 3-11 PM | 104 Corapeake Way, Apex, NC`;
+    const ticketPayload = `Christmas at Minu & Manu's | Guest: ${record.name} | Admit: ${record.totalGuests} (${totalVeg} Veg, ${totalNonVeg} Non-Veg) | Dec 25, 3-11 PM | 104 Corapeake Way, Apex, NC`;
     QRCode.toDataURL(ticketPayload, {
       width: 220,
       margin: 1,
@@ -81,7 +81,7 @@ export function PartyTicketCard({
 
     ctx.fillStyle = "#fffaf2";
     ctx.font = "bold 44px Georgia, serif";
-    ctx.fillText("Christmas at Manu & Minu's", 56, 138);
+    ctx.fillText("Christmas at Minu & Manu's", 56, 138);
 
     ctx.fillStyle = "#f8e7bc";
     ctx.font = "bold 28px Georgia, serif";
@@ -138,7 +138,7 @@ export function PartyTicketCard({
 
   const handleShareFriends = async () => {
     const shareUrl = window.location.origin + window.location.pathname;
-    const shareText = `🎄 We're going to Christmas at Manu & Minu's on Fri, Dec 25 (3–11 PM) in Apex! Come celebrate with kids & family games, Veg & Non-Veg food, wine & drinks, and dance music: ${shareUrl}`;
+    const shareText = `🎄 We're going to Christmas at Minu & Manu's on Fri, Dec 25 (3–11 PM) in Apex! Come celebrate with kids & family games, Veg & Non-Veg food, wine & drinks, and dance music: ${shareUrl}`;
     if (navigator.share) {
       try {
         await navigator.share({

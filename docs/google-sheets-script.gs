@@ -1,5 +1,5 @@
 /**
- * Optional Zero-Database Storage: Google Sheets Webhook for Manu & Minu's Christmas Party
+ * Optional Zero-Database Storage: Google Sheets Webhook for Minu & Manu's Christmas Party
  * Automatically maintains TWO tabs:
  *  1) "RSVPs"  - Coming/Not Coming + Adults Veg, Adults Non-Veg, Kids Veg, Kids Non-Veg
  *  2) "Visits" - Who opened the web link, where they opened it (source, device, location) & time

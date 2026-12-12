@@ -387,7 +387,7 @@ export function PinnedTheaterStage({
             playsInline
             preload="auto"
             onTimeUpdate={handleVideoTimeUpdate}
-            aria-label="Manu and Minu welcoming you to their Christmas celebration in a glowing holiday hall"
+            aria-label="Minu and Manu welcoming you to their Christmas celebration in a glowing holiday hall"
             className="h-full w-full object-cover object-center"
           />
           {/* Subtle cinema edge vignette on desktop so top/bottom text stays ultra-crisp */}
@@ -460,8 +460,8 @@ export function PinnedTheaterStage({
               <div className="apple-glass-red w-full max-w-xl rounded-[24px] px-4 py-3 sm:rounded-[28px] sm:px-7 sm:py-4">
                 <p className="text-[10px] font-bold tracking-[0.22em] text-[#fff2cc] uppercase sm:text-xs">
                   {guestName
-                    ? `Manu & Minu Warmly Welcome ${guestName}`
-                    : "Manu & Minu Invite You To"}
+                    ? `Minu & Manu Warmly Welcome ${guestName}`
+                    : "Minu & Manu Invite You To"}
                 </p>
                 <h1 className="font-serif-display mt-0.5 text-[26px] leading-tight font-bold tracking-[-0.015em] text-white drop-shadow-md sm:text-4xl">
                   <span className="gold-shimmer">{EVENT_CONFIG.title}</span>
@@ -692,11 +692,25 @@ export function PinnedTheaterStage({
           className="w-full max-w-3xl"
         >
           <div className="mb-3 text-center">
+            {guestName && (
+              <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#f3d78e]/75 bg-gradient-to-r from-[#b8111b]/90 to-[#134a31]/90 px-4 py-1 text-[11px] font-extrabold tracking-[0.18em] text-[#fff2cc] uppercase shadow-md backdrop-blur-xl">
+                <Sparkles className="h-3.5 w-3.5 text-[#f3d78e]" />
+                Christmas Evening Planned For {guestName}
+                <Sparkles className="h-3.5 w-3.5 text-[#f3d78e]" />
+              </p>
+            )}
             <p className="inline-flex items-center gap-1.5 rounded-full border border-white/28 bg-[#a80f18]/72 px-3.5 py-0.5 text-[11px] font-bold tracking-[0.2em] text-[#fff2cc] uppercase backdrop-blur-xl">
               ✦ Friday, Dec 25 • 3:00 PM – 11:00 PM ✦
             </p>
             <h2 className="font-serif-display mt-1 text-3xl font-bold text-white drop-shadow-md sm:text-5xl">
-              Party Timetable &amp; Details
+              {guestName ? (
+                <>
+                  Party Timetable For{" "}
+                  <span className="gold-shimmer italic">{guestName}</span>
+                </>
+              ) : (
+                "Party Timetable & Details"
+              )}
             </h2>
           </div>
 
@@ -866,7 +880,7 @@ export function PinnedTheaterStage({
             onYesCelebrate={onYesCelebrate}
           />
           <div className="apple-glass-pill mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white sm:text-sm">
-            <span>Hosted by Manu &amp; Minu • Apex, NC</span>
+            <span>Hosted by Minu &amp; Manu • Apex, NC</span>
             <button
               type="button"
               onClick={() => scrollToScene(0)}

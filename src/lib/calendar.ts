@@ -21,12 +21,12 @@ export function buildIcsContent(): string {
   const dtEnd = toIcsUtcDate(EVENT_CONFIG.endDateIso);
   const dtStamp = toIcsUtcDate(new Date().toISOString());
   const location = EVENT_CONFIG.venue.fullAddress;
-  const uid = `manu-minu-xmas-2026-${dtStart}@christmas-rsvp`;
+  const uid = `minu-manu-xmas-2026-${dtStart}@christmas-rsvp`;
 
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Manu & Minu Christmas Party//EN",
+    "PRODID:-//Minu & Manu Christmas Party//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
@@ -41,12 +41,12 @@ export function buildIcsContent(): string {
     "BEGIN:VALARM",
     "TRIGGER:-P1D",
     "ACTION:DISPLAY",
-    `DESCRIPTION:${escapeIcsText("Reminder: Manu & Minu's Christmas Party is tomorrow at 3:00 PM!")}`,
+    `DESCRIPTION:${escapeIcsText("Reminder: Minu & Manu's Christmas Party is tomorrow at 3:00 PM!")}`,
     "END:VALARM",
     "BEGIN:VALARM",
     "TRIGGER:-PT2H",
     "ACTION:DISPLAY",
-    `DESCRIPTION:${escapeIcsText("Starting in 2 hours: Manu & Minu's Christmas Party at 104 Corapeake Way, Apex, NC 27539!")}`,
+    `DESCRIPTION:${escapeIcsText("Starting in 2 hours: Minu & Manu's Christmas Party at 104 Corapeake Way, Apex, NC 27539!")}`,
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
@@ -62,7 +62,7 @@ export function downloadIcsFile(): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "manu-minu-christmas-party.ics";
+  link.download = "minu-manu-christmas-party.ics";
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

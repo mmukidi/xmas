@@ -9,7 +9,7 @@ const ogImageUrl = `${siteUrl}/images/og-card.jpg`;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: `${EVENT_CONFIG.title} | Dec 25 Invitation & RSVP`,
-  description: `Join family & friends to celebrate Christmas at Manu & Minu's on Fri, Dec 25 (3–11 PM) at 104 Corapeake Way, Apex, NC 27539. Kids games, family games, food available with wine & drinks, plus music and dance!`,
+  description: `Join family & friends to celebrate Christmas at Minu & Manu's on Fri, Dec 25 (3–11 PM) at 104 Corapeake Way, Apex, NC 27539. Kids games, family games, food available with wine & drinks, plus music and dance!`,
   icons: {
     icon: assetPath("/icon.svg"),
     apple: assetPath("/icon.svg"),
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
         url: ogImageUrl,
         width: 1200,
         height: 630,
-        alt: "Christmas at Manu & Minu's — Friday, Dec 25, 3–11 PM in Apex, NC",
+        alt: "Christmas at Minu & Manu's — Friday, Dec 25, 3–11 PM in Apex, NC",
       },
     ],
   },

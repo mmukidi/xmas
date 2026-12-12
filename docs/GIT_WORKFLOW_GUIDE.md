@@ -1,6 +1,6 @@
 # Git & Deployment Guide — Christmas Invitation (`mmukidi/xmas`)
 
-This guide explains how to edit, test, commit, and push updates to **Christmas at Manu & Minu's** so your changes go live automatically on GitHub Pages.
+This guide explains how to edit, test, commit, and push updates to **Christmas at Minu & Manu's** so your changes go live automatically on GitHub Pages.
 
 ## Project Details
 
@@ -100,7 +100,7 @@ Once the run shows **green checkmark (`success`)**, hard-refresh https://mmukidi
 | --- | --- |
 | Party message, Bible verse, timetable, dress code, address, WhatsApp template | `src/config/event.ts` |
 | Initial rustic Christmas door photo | `public/images/barn-door.webp` |
-| Manu & Minu hero background photo | `public/images/manu-minu.jpg` |
+| Minu & Manu hero portrait photo | `public/images/manu-minu.jpg` |
 | WhatsApp link preview image (`1200×630` landscape) | `public/images/og-card.jpg` |
 | Background Christmas music track | `public/audio/christmas-bg.mp3` |
 | Door opening animation & VIP guest crest | `src/components/RealisticChristmasDoor.tsx` |

@@ -43,9 +43,9 @@ export interface EventConfig {
 }
 
 export const EVENT_CONFIG: EventConfig = {
-  title: "Christmas at Manu & Minu's",
+  title: "Christmas at Minu & Manu's",
   subtitle: "Kids Games, Family Games, Food, Wine & Drinks, Music & Dance",
-  hosts: "Manu & Minu",
+  hosts: "Minu & Manu",
   greetingHeading: "Gathering Together With Family & Friends",
   partyHighlight: "Kids Games • Family Games • Food, Wine & Drinks • Music & Dance",
   bibleVerse: {
@@ -64,7 +64,7 @@ export const EVENT_CONFIG: EventConfig = {
   timeDisplay: "3:00 PM – 11:00 PM EST",
   rsvpDeadline: "December 20, 2026",
   venue: {
-    name: "Manu & Minu's Home",
+    name: "Minu & Manu's Home",
     addressLine1: "104 Corapeake Way",
     addressLine2: "Apex, NC 27539",
     fullAddress: "104 Corapeake Way, Apex, NC 27539",
@@ -115,9 +115,9 @@ export const EVENT_CONFIG: EventConfig = {
     },
   ],
   calendarDescription:
-    "Christmas at Manu & Minu's! Join family and friends on Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Kids games, family games, Veg & Non-Veg food available with wine and drinks, plus music and dance! Dress code: Red, Green, or festive sweaters.",
+    "Christmas at Minu & Manu's! Join family and friends on Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Kids games, family games, Veg & Non-Veg food available with wine and drinks, plus music and dance! Dress code: Red, Green, or festive sweaters.",
   whatsappTemplate:
-    "🎄✨ Merry Christmas, {guest}! Manu & Minu warmly invite you and your family to celebrate Christmas Day with us on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539! Kids games, family games, food available with wine & drinks, plus music and dance. Open your personal invitation & RSVP by Dec 20: {link}",
+    "🎄✨ Merry Christmas, {guest}! Minu & Manu warmly invite you to our Christmas Party on {date} ({time}) at 104 Corapeake Way, Apex, NC. Kids & family games, food, wine, drinks, music & dance! Open your personal invite & RSVP by Dec 20: {link}",
 };
 
 export function getSiteUrl(): string {

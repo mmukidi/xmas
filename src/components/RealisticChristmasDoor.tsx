@@ -153,7 +153,7 @@ export function RealisticChristmasDoor({
                 <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#f3d78e]" />
               </div>
               <p className="mt-1 text-sm font-semibold text-white">
-                Manu &amp; Minu are saving a special place for you at our Christmas celebration!
+                Minu &amp; Manu are saving a special place for you at our Christmas celebration!
               </p>
               <p className="mt-0.5 text-xs font-semibold tracking-wide text-[#f3d78e]">
                 Fri, Dec 25 • 3:00 – 11:00 PM • Apex, NC
