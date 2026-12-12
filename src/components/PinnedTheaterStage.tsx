@@ -21,8 +21,9 @@ import { ChristmasStarGraphic } from "./ChristmasStarGraphic";
 import {
   DanceMusicMiniIcon,
   FamilyGamesMiniIcon,
-  FestiveFeastMiniIcon,
+  FoodPlateMiniIcon,
   HolidayDrinkMiniIcon,
+  PartyCelebrationMiniIcon,
   RedGreenAttireMiniIcon,
   WineGlassesMiniIcon,
 } from "./FestiveMiniIcons";
@@ -68,26 +69,8 @@ const SCENES = [
   { id: 4, label: "RSVP", progress: 1.0 },
 ];
 
-const ZERO_PEOPLE_GALLERY = [
-  {
-    src: "/images/feast-dinner.jpg",
-    alt: "Candlelit crimson and gold Christmas holiday dinner table",
-    label: "Veg & Non-Veg Feast",
-  },
-  {
-    src: "/images/wine-drinks.jpg",
-    alt: "Steaming crystal goblets of spiced Christmas mulled wine beside a warm fireplace",
-    label: "Wine & Holiday Drinks",
-  },
-  {
-    src: "/images/bethlehem-home.jpg",
-    alt: "Warm wooden Bethlehem Nativity shelf and glowing Christmas tree",
-    label: "Warm Christmas Home",
-  },
-];
-
 /**
- * Pine Evergreen & Red Holly Botanical Corner with subtle golden manger straw accents
+ * Pine Evergreen & Red Holly Botanical Corner with subtle golden accents
  */
 function HollyCorner({ className }: { className?: string }) {
   return (
@@ -136,11 +119,10 @@ function HollyCorner({ className }: { className?: string }) {
 
 /**
  * 5-Scene Apple Liquid Glass Pinned Still-Page Christmas Experience:
- * - Scene 0: Realistic Raw Old Barn Double Doors with Christmas Wreath, Pinecones, Red Bow & VIP Name Crest
- * - Scene 1: Full-Bleed Brightened Manu & Minu Welcome Hero + VIP Guest Banner (starts music on door open/scroll!)
- * - Scene 2: High-Contrast Frosted Glass Invite Message, Luke 2:10,14 Bible Verse, Mini Food/Wine/Drink Icons & Countdown
- * - Scene 3: High-Contrast Timetable (Kids Games, Family Games, Veg/Non-Veg Dinner & Drinks, Dance Music),
- *            Zero-People Feast/Wine Photo Strip & Red/Green/Sweaters Dress Code
+ * - Scene 0: Seamless 3D split rustic Christmas barn door (music waits until door click/scroll!)
+ * - Scene 1: Full-Bleed Brightened Manu & Minu Welcome Hero + VIP Guest Banner
+ * - Scene 2: Transparent High-Contrast Invite Message, 1 John 4:7 Verse, Small Icons & Countdown
+ * - Scene 3: Simple High-Contrast Timetable (Kids Games, Family Games, Food/Wine/Drinks, Music/Dance/Party) & Dress Code
  * - Scene 4: Final Pinned VIP RSVP + Host Admin Dashboard Link (PIN 3646)
  */
 export function PinnedTheaterStage({
@@ -214,7 +196,6 @@ export function PinnedTheaterStage({
       const next = Math.min(1, Math.max(0, -rect.top / scrollable));
       rawProgress.set(next);
 
-      // Start soft background music as soon as the doors start opening via scroll
       if (next > 0.04 && !doorMusicStartedRef.current) {
         doorMusicStartedRef.current = true;
         onStartMusic();
@@ -236,32 +217,22 @@ export function PinnedTheaterStage({
     };
   }, [rawProgress, onStartMusic]);
 
-  // --- FULL-BLEED BACKGROUND CROSSFADES (ZERO AI PEOPLE!) ---
-  // Layer 0A: Manu & Minu bright full-bleed hero on Scene 1 and glowing warmly on Scene 4 (RSVP)
+  // --- FULL-BLEED BACKGROUND CROSSFADES (MANU & MINU + FESTIVE RED/GREEN/GOLD AURA) ---
   const hostPhotoOpacity = useTransform(
     progress,
-    [0, 0.14, 0.36, 0.44, 0.8, 0.88, 1],
-    [0.2, 1, 1, 0, 0, 0.45, 0.45]
+    [0, 0.14, 0.36, 0.46, 0.78, 0.88, 1],
+    [0.25, 1, 1, 0.16, 0.16, 0.42, 0.42]
   );
   const hostPhotoScale = useTransform(progress, [0, 0.36, 1], [1.1, 1.01, 1.05]);
 
-  // Layer 0B: Bethlehem Home (wood Nativity, golden hay & indoor tree) behind doors & Scene 2
-  const bethlehemOpacity = useTransform(
+  // Rich 60% Crimson / 30% Pine Green / 10% Champagne Gold atmospheric glow behind Scenes 2 & 3
+  const festiveAuraOpacity = useTransform(
     progress,
-    [0, 0.14, 0.36, 0.45, 0.6, 0.68],
-    [0.85, 0, 0, 1, 1, 0]
+    [0.34, 0.45, 0.8, 0.88],
+    [0, 1, 1, 0.45]
   );
-  const bethlehemScale = useTransform(progress, [0.36, 0.68], [1.1, 1.01]);
 
-  // Layer 0C: Candlelit Emerald Dinner Table (zero people) behind Scene 3 Timetable
-  const tableBgOpacity = useTransform(
-    progress,
-    [0.6, 0.68, 0.81, 0.88],
-    [0, 1, 1, 0.15]
-  );
-  const tableBgScale = useTransform(progress, [0.6, 0.88], [1.08, 1.01]);
-
-  // --- SCENE 0: 3D REALISTIC RAW BARN DOUBLE DOORS ---
+  // --- SCENE 0: 3D SPLIT RUSTIC CHRISTMAS BARN DOORS ---
   const doorLeftRotY = useTransform(progress, [0.02, 0.19], [0, -108]);
   const doorRightRotY = useTransform(progress, [0.02, 0.19], [0, 108]);
   const doorsOpacity = useTransform(progress, [0.14, 0.2], [1, 0]);
@@ -270,7 +241,7 @@ export function PinnedTheaterStage({
   const knockerRotate = useTransform(progress, [0, 0.11], [0, 90]);
   const lightBeamOpacity = useTransform(progress, [0, 0.08, 0.18], [0.45, 1, 0]);
 
-  // --- SCENE 1: FULL-BLEED MANU & MINU WELCOME HERO (Smooth Transparent Depth Glide) ---
+  // --- SCENE 1: FULL-BLEED MANU & MINU WELCOME HERO ---
   const s1Opacity = useTransform(progress, [0.14, 0.22, 0.34, 0.41], [0, 1, 1, 0]);
   const s1Y = useTransform(progress, [0.14, 0.22, 0.34, 0.41], [32, 0, 0, -34]);
   const s1Scale = useTransform(progress, [0.14, 0.22, 0.34, 0.41], [0.94, 1, 1, 1.03]);
@@ -281,7 +252,7 @@ export function PinnedTheaterStage({
   const s2Scale = useTransform(progress, [0.37, 0.46, 0.58, 0.65], [0.93, 1, 1, 1.03]);
   const s2Y = useTransform(progress, [0.37, 0.46, 0.58, 0.65], [38, 0, 0, -34]);
 
-  // --- SCENE 3: TRANSPARENT HIGH-CONTRAST TIMETABLE, FOOD/WINE GALLERY & DRESS CODE ---
+  // --- SCENE 3: SIMPLE HIGH-CONTRAST TIMETABLE, SMALL ICONS & DRESS CODE ---
   const s3Opacity = useTransform(progress, [0.62, 0.7, 0.8, 0.86], [0, 1, 1, 0]);
   const s3Y = useTransform(progress, [0.62, 0.7, 0.8, 0.86], [40, 0, 0, -34]);
   const s3Scale = useTransform(progress, [0.62, 0.7, 0.8, 0.86], [0.94, 1, 1, 1.03]);
@@ -306,7 +277,7 @@ export function PinnedTheaterStage({
             aria-hidden="true"
             className="hidden h-full w-full scale-110 object-cover object-center opacity-55 blur-2xl md:block"
           />
-          <div className="absolute inset-x-0 top-[106px] bottom-[68px] flex items-center justify-center md:inset-0">
+          <div className="absolute inset-x-0 top-[82px] bottom-[68px] flex items-center justify-center md:inset-0">
             <motion.img
               src={assetPath("/images/manu-minu.jpg")}
               alt="Manu and Minu smiling warmly beside their lit Christmas tree"
@@ -318,32 +289,13 @@ export function PinnedTheaterStage({
           <div className="absolute inset-0 bg-gradient-to-r from-[#32050d]/62 via-transparent to-[#0b3321]/58 md:from-[#3d0610]/82 md:via-transparent md:to-[#0c3522]/80" />
         </motion.div>
 
-        {/* === LAYER 0B: FULL-BLEED BETHLEHEM HOME === */}
+        {/* === LAYER 0B: CLEAN LUMINOUS CRIMSON, PINE & GOLD FESTIVE AURA (NO FOOD/DECOR PHOTOS) === */}
         <motion.div
-          style={{ opacity: bethlehemOpacity }}
+          style={{ opacity: festiveAuraOpacity }}
+          aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[2]"
         >
-          <motion.img
-            src={assetPath("/images/bethlehem-home.jpg")}
-            alt="Cozy wooden Christmas home with Nativity stable, golden hay, and snow-flocked indoor Christmas tree"
-            style={{ scale: bethlehemScale }}
-            className="h-full w-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#24040a]/55 via-[#180408]/38 to-[#072115]/68" />
-        </motion.div>
-
-        {/* === LAYER 0C: FULL-BLEED EMERALD CANDLELIT TABLE (ZERO PEOPLE) === */}
-        <motion.div
-          style={{ opacity: tableBgOpacity }}
-          className="pointer-events-none absolute inset-0 z-[3]"
-        >
-          <motion.img
-            src={assetPath("/images/emerald-table.jpg")}
-            alt="Candlelit emerald velvet Christmas banquet table with crystal glassware and glowing holiday tree"
-            style={{ scale: tableBgScale }}
-            className="h-full w-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#1a0308]/58 via-[#072115]/46 to-[#051a10]/74" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_85%_60%_at_50%_10%,rgba(148,18,40,0.68),transparent_70%),radial-gradient(ellipse_65%_55%_at_15%_85%,rgba(18,74,48,0.62),transparent_68%),radial-gradient(ellipse_65%_55%_at_85%_80%,rgba(18,74,48,0.58),transparent_68%),radial-gradient(circle_at_50%_45%,rgba(243,215,142,0.16),transparent_55%)]" />
         </motion.div>
 
         {/* Permanent Ornate Gold & Pine Holly Botanical Frame */}
@@ -354,7 +306,7 @@ export function PinnedTheaterStage({
         <HollyCorner className="pointer-events-none absolute top-11 left-1 z-[15] h-16 w-16 opacity-90 sm:top-12 sm:left-3 sm:h-24 sm:w-24" />
         <HollyCorner className="pointer-events-none absolute top-11 right-1 z-[15] h-16 w-16 -scale-x-100 opacity-90 sm:top-12 sm:right-3 sm:h-24 sm:w-24" />
 
-        {/* === SCENE 1: FULL-BLEED MANU & MINU WELCOME HERO (WITH GRAND VIP PERSONALIZED WELCOME!) === */}
+        {/* === SCENE 1: FULL-BLEED MANU & MINU WELCOME HERO === */}
         <motion.div
           style={{
             opacity: s1Opacity,
@@ -362,7 +314,7 @@ export function PinnedTheaterStage({
             scale: s1Scale,
             visibility: activeScene === 1 ? "visible" : "hidden",
           }}
-          className={`absolute inset-0 z-20 flex flex-col items-center justify-end px-4 pt-[118px] pb-[78px] text-center sm:justify-between sm:px-6 sm:pt-18 sm:pb-10 ${
+          className={`absolute inset-0 z-20 flex flex-col items-center justify-end pr-11 pl-4 pt-[86px] pb-[78px] text-center sm:justify-between sm:px-6 sm:pt-18 sm:pb-10 ${
             activeScene === 1 ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -453,13 +405,13 @@ export function PinnedTheaterStage({
           </div>
         </motion.div>
 
-        {/* === SCENE 2: HIGH-CONTRAST INVITE MESSAGE, BIBLE VERSE & MINI FOOD/DRINK ICONS === */}
+        {/* === SCENE 2: TRANSPARENT HIGH-CONTRAST INVITE MESSAGE, 1 JOHN 4:7 & SMALL PARTY ICONS === */}
         <motion.div
           style={{
             opacity: s2Opacity,
             visibility: activeScene === 2 ? "visible" : "hidden",
           }}
-          className={`perspective-1200 absolute inset-0 z-20 flex items-center justify-center px-3 pt-[112px] pb-20 sm:px-6 sm:pt-20 sm:pb-10 ${
+          className={`perspective-1200 absolute inset-0 z-20 flex items-center justify-center pr-11 pl-3 pt-[86px] pb-20 sm:px-6 sm:pt-20 sm:pb-10 ${
             activeScene === 2 ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -473,8 +425,7 @@ export function PinnedTheaterStage({
             className="max-h-full w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[30px]"
           >
             <TiltCard>
-              {/* Transparent optical frosted glass over Bethlehem Home with crisp high-contrast text */}
-              <div className="relative overflow-hidden rounded-[28px] border border-white/28 bg-[#17050a]/66 px-5 py-5 text-white shadow-[0_28px_75px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-2xl backdrop-saturate-180 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] sm:rounded-[32px] sm:px-9 sm:py-7">
+              <div className="relative overflow-hidden rounded-[28px] border border-white/28 bg-[#17050a]/68 px-5 py-5 text-white shadow-[0_28px_75px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-2xl backdrop-saturate-180 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] sm:rounded-[32px] sm:px-9 sm:py-7">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-2.5 rounded-[22px] border border-[#f3d78e]/28 sm:inset-3.5 sm:rounded-[25px]"
@@ -502,7 +453,7 @@ export function PinnedTheaterStage({
                     <span className="h-px w-16 bg-gradient-to-l from-transparent to-[#f3d78e]" />
                   </div>
 
-                  {/* Illuminated Christmas Bible Verse for Family & Friends */}
+                  {/* Simple Family & Friends Christmas Scripture */}
                   <blockquote className="mx-auto my-3 max-w-xl rounded-2xl border border-[#f3d78e]/45 bg-gradient-to-r from-[#520a18]/75 via-[#2a060e]/85 to-[#0d3824]/75 px-4 py-3 text-center shadow-inner">
                     <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold tracking-[0.22em] text-[#f3d78e] uppercase">
                       <BookOpen className="h-3.5 w-3.5" />
@@ -516,7 +467,7 @@ export function PinnedTheaterStage({
                     </footer>
                   </blockquote>
 
-                  {/* Crisp 16px High-Contrast Invite Letter */}
+                  {/* Crisp High-Contrast Simple Invite Message */}
                   <div className="space-y-2.5 text-left sm:text-center">
                     {guestName && (
                       <p className="text-[15.5px] leading-relaxed font-semibold text-[#fff2cc] sm:text-base">
@@ -538,14 +489,15 @@ export function PinnedTheaterStage({
                     ))}
                   </div>
 
-                  {/* Mini Illustrated Icons: Games, Veg/Non-Veg Food, Wine Glasses, Drinks & Dance */}
-                  <div className="mt-4 grid grid-cols-5 gap-1.5 rounded-2xl border border-white/20 bg-black/38 p-2.5 sm:gap-2.5 sm:p-3">
+                  {/* Crisp Small Illustrated Icons: Games, Food, Wine, Drinks, Music & Dance, Party */}
+                  <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-2xl border border-white/20 bg-black/38 p-2.5 sm:grid-cols-6 sm:gap-2 sm:p-3">
                     {[
-                      { icon: <FamilyGamesMiniIcon className="h-8 w-8 sm:h-9 sm:w-9" />, label: "Kids & Family Games" },
-                      { icon: <FestiveFeastMiniIcon className="h-8 w-8 sm:h-9 sm:w-9" />, label: "Veg & Non-Veg Food" },
-                      { icon: <WineGlassesMiniIcon className="h-8 w-8 sm:h-9 sm:w-9" />, label: "Festive Wine" },
-                      { icon: <HolidayDrinkMiniIcon className="h-8 w-8 sm:h-9 sm:w-9" />, label: "Holiday Drinks" },
-                      { icon: <DanceMusicMiniIcon className="h-8 w-8 sm:h-9 sm:w-9" />, label: "Dance Music" },
+                      { icon: <FamilyGamesMiniIcon className="h-7 w-7 sm:h-8 sm:w-8" />, label: "Games" },
+                      { icon: <FoodPlateMiniIcon className="h-7 w-7 sm:h-8 sm:w-8" />, label: "Food" },
+                      { icon: <WineGlassesMiniIcon className="h-7 w-7 sm:h-8 sm:w-8" />, label: "Wine" },
+                      { icon: <HolidayDrinkMiniIcon className="h-7 w-7 sm:h-8 sm:w-8" />, label: "Drinks" },
+                      { icon: <DanceMusicMiniIcon className="h-7 w-7 sm:h-8 sm:w-8" />, label: "Music & Dance" },
+                      { icon: <PartyCelebrationMiniIcon className="h-7 w-7 sm:h-8 sm:w-8" />, label: "Party" },
                     ].map((badge) => (
                       <div
                         key={badge.label}
@@ -604,7 +556,7 @@ export function PinnedTheaterStage({
           </motion.div>
         </motion.div>
 
-        {/* === SCENE 3: HIGH-CONTRAST TIMETABLE, ZERO-PEOPLE FOOD & WINE GALLERY & RED/GREEN DRESS CODE === */}
+        {/* === SCENE 3: SIMPLE HIGH-CONTRAST TIMETABLE, SMALL ICONS & RED/GREEN DRESS CODE === */}
         <motion.div
           style={{
             opacity: s3Opacity,
@@ -612,7 +564,7 @@ export function PinnedTheaterStage({
             scale: s3Scale,
             visibility: activeScene === 3 ? "visible" : "hidden",
           }}
-          className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-3 pt-[112px] pb-20 sm:px-6 sm:pt-20 sm:pb-10 md:pr-20 xl:pr-6 ${
+          className={`absolute inset-0 z-20 flex flex-col items-center justify-center pr-11 pl-3 pt-[86px] pb-20 sm:px-6 sm:pt-20 sm:pb-10 md:pr-20 xl:pr-6 ${
             activeScene === 3 ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -626,28 +578,24 @@ export function PinnedTheaterStage({
               </h2>
             </div>
 
-            {/* Transparent High-Contrast Optical Deep Pine Glass Panel */}
-            <div className="relative rounded-[28px] border border-white/28 bg-[#061f13]/68 p-4 text-white shadow-[0_28px_75px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-2xl backdrop-saturate-180 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] sm:rounded-[32px] sm:p-6">
-              {/* Zero-People Luxury Visual Strip (Candlelit Dinner, Wine & Drinks, Christmas Home) */}
-              <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
-                {ZERO_PEOPLE_GALLERY.map((photo) => (
-                  <div
-                    key={photo.label}
-                    className="relative overflow-hidden rounded-2xl border border-white/25 bg-black/40 shadow-md"
+            {/* Transparent High-Contrast Optical Deep Pine Glass Panel (NO Food/Decor Photos!) */}
+            <div className="relative rounded-[28px] border border-white/28 bg-[#061f13]/72 p-4 text-white shadow-[0_28px_75px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-2xl backdrop-saturate-180 [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] sm:rounded-[32px] sm:p-6">
+              {/* Compact Row of Small Food, Drinks, Games, Music, Dance & Party Icons */}
+              <div className="mb-4 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/18 bg-black/30 px-3 py-2">
+                {[
+                  { icon: <FamilyGamesMiniIcon className="h-5 w-5" />, label: "Kids & Family Games" },
+                  { icon: <FoodPlateMiniIcon className="h-5 w-5" />, label: "Food" },
+                  { icon: <WineGlassesMiniIcon className="h-5 w-5" />, label: "Wine & Drinks" },
+                  { icon: <DanceMusicMiniIcon className="h-5 w-5" />, label: "Music & Dance" },
+                  { icon: <PartyCelebrationMiniIcon className="h-5 w-5" />, label: "Party" },
+                ].map((chip) => (
+                  <span
+                    key={chip.label}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-2.5 py-1 text-xs font-semibold text-[#fff5d8]"
                   >
-                    <div className="aspect-[16/10] w-full overflow-hidden">
-                      <img
-                        src={assetPath(photo.src)}
-                        alt={photo.alt}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="bg-black/65 px-2 py-1 text-center">
-                      <p className="truncate text-[10px] font-bold text-[#fff2cc] sm:text-xs">
-                        {photo.label}
-                      </p>
-                    </div>
-                  </div>
+                    {chip.icon}
+                    {chip.label}
+                  </span>
                 ))}
               </div>
 
@@ -689,10 +637,10 @@ export function PinnedTheaterStage({
                 </div>
               </div>
 
-              {/* Dress Code Highlight Card (Red or Green or Sweaters — ZERO AI people) */}
+              {/* Dress Code Highlight Card (Red or Green or Sweaters) */}
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f3d78e]/45 bg-gradient-to-r from-[#5a0b19]/80 via-[#2a070f]/80 to-[#0e3f28]/80 px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <RedGreenAttireMiniIcon className="h-10 w-10 shrink-0" />
+                  <RedGreenAttireMiniIcon className="h-9 w-9 shrink-0" />
                   <div className="text-left">
                     <p className="text-[11px] font-extrabold tracking-[0.2em] text-[#f3d78e] uppercase">
                       Dress Code
@@ -784,7 +732,7 @@ export function PinnedTheaterStage({
           </div>
         </motion.div>
 
-        {/* === SCENE 4: FINAL PINNED VIP RSVP SCENE + HOST ADMIN LINK (PIN 3646 PROTECTED!) === */}
+        {/* === SCENE 4: FINAL PINNED VIP RSVP SCENE + HOST ADMIN LINK === */}
         <motion.div
           style={{
             opacity: s4Opacity,
@@ -792,7 +740,7 @@ export function PinnedTheaterStage({
             scale: s4Scale,
             visibility: activeScene === 4 ? "visible" : "hidden",
           }}
-          className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-3 pt-[112px] pb-20 sm:px-6 sm:pt-20 sm:pb-10 ${
+          className={`absolute inset-0 z-20 flex flex-col items-center justify-center pr-11 pl-3 pt-[86px] pb-20 sm:px-6 sm:pt-20 sm:pb-10 ${
             activeScene === 4 ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -821,7 +769,7 @@ export function PinnedTheaterStage({
           </div>
         </motion.div>
 
-        {/* === SCENE 0: 3D REALISTIC RAW OLD BARN CHRISTMAS DOUBLE DOORS === */}
+        {/* === SCENE 0: 3D SPLIT RUSTIC CHRISTMAS BARN DOORS === */}
         <RealisticChristmasDoor
           guestName={guestName}
           active={activeScene === 0}
@@ -836,10 +784,10 @@ export function PinnedTheaterStage({
           onSkip={handleSkipDoors}
         />
 
-        {/* === DESKTOP RIGHT SCENE NAVIGATION RAIL === */}
+        {/* === UNIFIED SLEEK RIGHT-SIDE VERTICAL SCROLL RAIL (MOBILE + DESKTOP!) === */}
         <nav
           aria-label="Invitation scenes"
-          className="fixed top-1/2 right-4 z-35 hidden -translate-y-1/2 flex-col items-end gap-2.5 md:flex"
+          className="fixed top-1/2 right-1.5 z-35 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-full border border-white/25 bg-[#1b0409]/55 px-1.5 py-2.5 shadow-xl backdrop-blur-xl md:right-4 md:items-end md:gap-2.5 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none"
         >
           {SCENES.map((scene) => {
             const isActive = activeScene === scene.id;
@@ -848,10 +796,12 @@ export function PinnedTheaterStage({
                 key={scene.id}
                 type="button"
                 onClick={() => jumpToProgress(scene.progress)}
-                className="group flex items-center gap-2.5 py-0.5 text-right"
+                aria-label={`Go to ${scene.label}`}
+                title={scene.label}
+                className="group flex h-6 min-w-[22px] items-center justify-center gap-2.5 py-0.5 text-right md:h-auto md:min-w-0 md:justify-end"
               >
                 <span
-                  className={`text-xs font-bold tracking-wider uppercase transition ${
+                  className={`hidden text-xs font-bold tracking-wider uppercase transition md:inline ${
                     isActive
                       ? "text-[#fff2cc] opacity-100"
                       : "text-white/80 opacity-0 group-hover:opacity-100"
@@ -860,42 +810,16 @@ export function PinnedTheaterStage({
                   {scene.label}
                 </span>
                 <span
-                  className={`block rounded-full transition-all ${
+                  className={`block rounded-full transition-all duration-300 ${
                     isActive
-                      ? "h-3.5 w-3.5 bg-[#fff2cc] shadow-[0_0_12px_rgba(255,242,204,0.95)] ring-2 ring-[#134a31]"
-                      : "h-2.5 w-2.5 bg-white/55 group-hover:bg-[#fff2cc]"
+                      ? "h-5 w-2 bg-[#fff2cc] shadow-[0_0_12px_rgba(255,242,204,0.95)] ring-1 ring-[#134a31] md:h-3.5 md:w-3.5 md:ring-2"
+                      : "h-2 w-2 bg-white/55 group-hover:bg-[#fff2cc] md:h-2.5 md:w-2.5"
                   }`}
                 />
               </button>
             );
           })}
         </nav>
-
-        {/* === MOBILE SCENE PILL BAR === */}
-        {activeScene > 0 && (
-          <nav
-            aria-label="Invitation steps"
-            className="apple-glass-pill fixed top-[82px] left-1/2 z-35 flex -translate-x-1/2 items-center gap-1 rounded-full p-1 md:hidden"
-          >
-            {SCENES.slice(1).map((scene) => {
-              const isActive = activeScene === scene.id;
-              return (
-                <button
-                  key={scene.id}
-                  type="button"
-                  onClick={() => jumpToProgress(scene.progress)}
-                  className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase transition ${
-                    isActive
-                      ? "bg-[#134a31] text-[#fff2cc] ring-1 ring-[#f3d78e]/70"
-                      : "text-white/90"
-                  }`}
-                >
-                  {scene.label}
-                </button>
-              );
-            })}
-          </nav>
-        )}
       </div>
     </section>
   );

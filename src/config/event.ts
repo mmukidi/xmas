@@ -44,17 +44,17 @@ export interface EventConfig {
 
 export const EVENT_CONFIG: EventConfig = {
   title: "Christmas at Manu & Minu's",
-  subtitle: "Family, Friends, Kids & Family Games, Feast, Drinks & Dance Music",
+  subtitle: "Kids Games, Family Games, Food, Wine & Drinks, Music & Dance",
   hosts: "Manu & Minu",
   greetingHeading: "Gathering Together With Family & Friends",
-  partyHighlight: "Kids & Family Games • Veg & Non-Veg Food • Wine & Drinks • Dance Music",
+  partyHighlight: "Kids Games • Family Games • Food, Wine & Drinks • Music & Dance",
   bibleVerse: {
     text: "“Dear friends, let us love one another, for love comes from God.”",
     reference: "1 John 4:7",
   },
   greetingParagraphs: [
-    "Christmas is all about gathering together with the family and friends who fill our lives with warmth, laughter, and love. Come join us at our home on Christmas Day for a joyful afternoon and evening of celebration together!",
-    "We are planning an unforgettable Christmas party with fun kids' games, lively family games for everyone, a generous Veg & Non-Veg feast, festive wine & drinks, and great dance music all evening long.",
+    "Christmas is all about gathering together with the family and friends who fill our lives with warmth, laughter, and love. Come join us at our home on Christmas Day to celebrate together!",
+    "We'll have fun kids games and family games, food available with wine and drinks, and plenty of music, dance, and party cheer all evening long.",
   ],
   closingLine: "With love, blessings & Christmas joy,",
   dateIso: "2026-12-25T15:00:00-05:00",
@@ -76,48 +76,48 @@ export const EVENT_CONFIG: EventConfig = {
   practicalDetails: [
     { label: "RSVP By", value: "Sunday, Dec 20, 2026" },
     { label: "Dress Code", value: "Red or Green — festive sweaters, dresses & holiday colors" },
-    { label: "Setting", value: "Cozy Indoors (warm living & dining spaces)" },
+    { label: "Setting", value: "Cozy Indoors" },
     { label: "Parking", value: "Free driveway & street parking on Corapeake Way" },
-    { label: "Kids Games", value: "All ages welcome (toddlers through teens)" },
+    { label: "Kids Games", value: "All ages welcome" },
     {
       label: "Food & Drinks",
-      value: "Veg & Non-Veg feast, wine, holiday drinks & desserts — all on us!",
+      value: "Veg & Non-Veg food available with wine and drinks",
     },
   ],
   schedule: [
     {
       time: "3:00 PM",
-      badge: "Kids • All Ages",
-      title: "Kids Games & Festive Fun",
+      badge: "Kids",
+      title: "Kids Games",
       description:
-        "Holiday treasure hunt, fun party activities, giggles, and exciting prizes to kick off Christmas afternoon!",
+        "Fun holiday games and playful activities for kids of all ages.",
     },
     {
       time: "4:30 PM",
-      badge: "Family Fun",
-      title: "Family Games & Holiday Challenges",
+      badge: "Family",
+      title: "Family Games",
       description:
-        "Lively team games, Christmas trivia, and laugh-out-loud family challenges for everyone.",
+        "Lively team games, trivia, and fun challenges for the whole family.",
     },
     {
       time: "6:30 PM",
       badge: "Food & Drinks",
-      title: "Veg & Non-Veg Dinner, Wine & Drinks",
+      title: "Food, Wine & Drinks",
       description:
-        "A generous holiday feast with delicious vegetarian & non-vegetarian favorites, wine, festive drinks & desserts.",
+        "Veg & Non-Veg food available along with wine and holiday drinks.",
     },
     {
       time: "8:30 PM",
-      badge: "Dance & Cheer",
-      title: "Dance Music, Songs & Celebration",
+      badge: "Party",
+      title: "Music, Dance & Party",
       description:
-        "Turn up the dance music, holiday beats, warm conversations, and Christmas cheer until 11:00 PM!",
+        "Music, dancing, great conversations, and Christmas party cheer until 11:00 PM!",
     },
   ],
   calendarDescription:
-    "Christmas at Manu & Minu's! Join family and friends on Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Kids games, family games, Veg & Non-Veg dinner, wine & holiday drinks, and dance music! Dress code: Red, Green, or festive sweaters.",
+    "Christmas at Manu & Minu's! Join family and friends on Friday, Dec 25 from 3:00 PM to 11:00 PM at 104 Corapeake Way, Apex, NC 27539. Kids games, family games, Veg & Non-Veg food available with wine and drinks, plus music and dance! Dress code: Red, Green, or festive sweaters.",
   whatsappTemplate:
-    "🎄✨ Merry Christmas, {guest}! Manu & Minu warmly invite you and your family to celebrate Christmas Day with us on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539! Join us for kids & family games, Veg & Non-Veg food, wine & drinks, and dance music. Open your personal invitation & RSVP by Dec 20: {link}",
+    "🎄✨ Merry Christmas, {guest}! Manu & Minu warmly invite you and your family to celebrate Christmas Day with us on {date} ({time}) at 104 Corapeake Way, Apex, NC 27539! Kids games, family games, food available with wine & drinks, plus music and dance. Open your personal invitation & RSVP by Dec 20: {link}",
 };
 
 export function getSiteUrl(): string {

@@ -9,7 +9,7 @@ const ogImageUrl = `${siteUrl}/images/og-card.jpg`;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: `${EVENT_CONFIG.title} | Dec 25 Invitation & RSVP`,
-  description: `Join family & friends to celebrate Christmas at Manu & Minu's on Fri, Dec 25 (3–11 PM) at 104 Corapeake Way, Apex, NC 27539. Kids & family games, Veg & Non-Veg feast, wine & drinks, and dance music!`,
+  description: `Join family & friends to celebrate Christmas at Manu & Minu's on Fri, Dec 25 (3–11 PM) at 104 Corapeake Way, Apex, NC 27539. Kids games, family games, food available with wine & drinks, plus music and dance!`,
   icons: {
     icon: assetPath("/icon.svg"),
     apple: assetPath("/icon.svg"),
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     title: `🎄 ${EVENT_CONFIG.title} — Fri, Dec 25`,
-    description: `Celebrate Christmas Day with family & friends from 3:00–11:00 PM at 104 Corapeake Way, Apex, NC! Kids & family games, Veg & Non-Veg dinner, wine & drinks, and dance music. RSVP by Dec 20.`,
+    description: `Celebrate Christmas Day with family & friends from 3:00–11:00 PM at 104 Corapeake Way, Apex, NC! Kids games, family games, Veg & Non-Veg food with wine & drinks, plus music and dance. RSVP by Dec 20.`,
     siteName: EVENT_CONFIG.title,
     images: [
       {
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `🎄 ${EVENT_CONFIG.title} — Fri, Dec 25`,
-    description: `Fri, Dec 25 • 3–11 PM • 104 Corapeake Way, Apex, NC. Kids & family games, Veg & Non-Veg feast, wine & drinks & dance music. Tap to RSVP by Dec 20!`,
+    description: `Fri, Dec 25 • 3–11 PM • 104 Corapeake Way, Apex, NC. Kids games, family games, food with wine & drinks, music & dance. Tap to RSVP by Dec 20!`,
     images: [ogImageUrl],
   },
 };

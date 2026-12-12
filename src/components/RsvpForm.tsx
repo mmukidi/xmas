@@ -192,7 +192,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
               </h3>
 
               <p className="mx-auto mt-2.5 max-w-md text-base leading-relaxed text-[#4f1d27]">
-                The family games, festive feast, and Christmas cheer won&apos;t
+                The family games, food, music, and Christmas cheer won&apos;t
                 feel quite complete without you! Wishing you and your family a
                 joyful, bright holiday season.
               </p>
