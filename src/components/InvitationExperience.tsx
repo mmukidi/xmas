@@ -75,8 +75,8 @@ export function InvitationExperience() {
         onAutoplayBlockedChange={setAutoplayBlocked}
       />
 
-      {/* Top Header Bar — Apple Liquid Glass */}
-      <header className="fixed top-0 right-0 left-0 z-40 border-b border-white/18 bg-gradient-to-r from-[#3a0610]/62 via-[#490814]/56 to-[#0b3120]/62 backdrop-blur-2xl backdrop-saturate-180">
+      {/* Top Header Bar — Luminous Christmas Red to Pine Green Liquid Glass */}
+      <header className="fixed top-0 right-0 left-0 z-40 border-b border-white/22 bg-gradient-to-r from-[#9e0e16]/76 via-[#bc121d]/70 to-[#0e422b]/76 backdrop-blur-2xl backdrop-saturate-185">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6 sm:py-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="truncate font-serif-display text-base font-bold tracking-wide text-[#fff2cc] sm:text-lg">
@@ -112,7 +112,7 @@ export function InvitationExperience() {
               }
               className={`inline-flex min-h-[34px] items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
                 fireworksEnabled
-                  ? "border-[#f3d78e]/55 bg-[#7a0f22]/90 text-[#fff2cc]"
+                  ? "border-[#f3d78e]/65 bg-[#c4121d]/92 text-[#fff2cc]"
                   : "border-white/20 bg-white/10 text-white/75"
               }`}
             >

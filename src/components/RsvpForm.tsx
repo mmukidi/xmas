@@ -35,11 +35,11 @@ function CounterPill({ label, value, onChange, accent }: CounterRowProps) {
   const ringClass =
     accent === "green"
       ? "border-[#145238]/35 bg-[#eff8f3]"
-      : "border-[#871124]/30 bg-[#fdf2f4]";
+      : "border-[#c4121d]/35 bg-[#fff2f3]";
   const btnClass =
     accent === "green"
       ? "border-[#145238]/40 text-[#0e3d28] hover:bg-[#145238] hover:text-white"
-      : "border-[#871124]/40 text-[#6e0e1e] hover:bg-[#871124] hover:text-white";
+      : "border-[#c4121d]/45 text-[#9e0e16] hover:bg-[#c4121d] hover:text-white";
 
   return (
     <div
@@ -174,7 +174,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
               transition={{ duration: 0.55 }}
               className="py-4 text-center"
             >
-              <div className="relative mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#871124] via-[#5f0a19] to-[#134a31] text-[#fff2cc] shadow-xl ring-4 ring-[#f3d78e]/45">
+              <div className="relative mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#c4121d] via-[#9e0e16] to-[#134a31] text-[#fff2cc] shadow-xl ring-4 ring-[#f3d78e]/45">
                 <motion.div
                   animate={{ scale: [1, 1.15, 1] }}
                   transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
@@ -187,7 +187,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
                 ✦ Sending a Warm Christmas Hug ✦
               </p>
 
-              <h3 className="font-serif-display mt-1.5 text-3xl font-bold text-[#6e0d1e] sm:text-4xl">
+              <h3 className="font-serif-display mt-1.5 text-3xl font-bold text-[#b8111b] sm:text-4xl">
                 We Will Miss You at the Party, {receipt.record.name}!
               </h3>
 
@@ -222,7 +222,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
           >
             <div className="text-center">
               {defaultGuestName && (
-                <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#d6ad52] bg-gradient-to-r from-[#871124] to-[#134a31] px-3.5 py-0.5 text-[11px] font-bold tracking-[0.16em] text-[#fff2cc] uppercase shadow-sm">
+                <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#d6ad52] bg-gradient-to-r from-[#c4121d] to-[#134a31] px-3.5 py-0.5 text-[11px] font-bold tracking-[0.16em] text-[#fff2cc] uppercase shadow-sm">
                   <Sparkles className="h-3 w-3 text-[#f3d78e]" />
                   Personal RSVP For {defaultGuestName}
                 </p>
@@ -230,7 +230,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
               <p className="text-xs font-bold tracking-[0.18em] text-[#134a31] uppercase">
                 Please RSVP by {EVENT_CONFIG.rsvpDeadline}
               </p>
-              <h2 className="font-serif-display mt-0.5 text-2xl font-bold text-[#6e0d1e] sm:text-3xl">
+              <h2 className="font-serif-display mt-0.5 text-2xl font-bold text-[#b8111b] sm:text-3xl">
                 {defaultGuestName
                   ? `Can You Join Us, ${defaultGuestName}?`
                   : "Can You Join Us on Dec 25?"}
@@ -247,8 +247,8 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
                 }}
                 className={`flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl border-2 px-3 py-2.5 text-center font-serif-display text-lg font-bold transition sm:text-xl ${
                   status === "yes"
-                    ? "border-[#871124] bg-gradient-to-r from-[#871124] to-[#b01831] text-[#fffaf2] shadow-md"
-                    : "border-[#d8c4a8] bg-white text-[#4a1721] hover:border-[#b01831]"
+                    ? "border-[#c4121d] bg-gradient-to-r from-[#c4121d] to-[#e01e2b] text-[#fffaf2] shadow-md"
+                    : "border-[#d8c4a8] bg-white text-[#6e0c12] hover:border-[#d91a26]"
                 }`}
               >
                 <Sparkles className="h-4 w-4 text-[#f3d78e]" />
@@ -330,13 +330,13 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-[#871124]/28 bg-[#fff6f7] p-3">
+                    <div className="rounded-2xl border border-[#c4121d]/30 bg-[#fff5f5] p-3">
                       <div className="mb-2 flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#781022] uppercase">
-                          <Utensils className="h-3.5 w-3.5 text-[#9e162c]" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#b8111b] uppercase">
+                          <Utensils className="h-3.5 w-3.5 text-[#d41622]" />
                           Non-Veg
                         </span>
-                        <span className="rounded-full bg-[#871124] px-2.5 py-0.5 text-xs font-bold text-[#fff2cc]">
+                        <span className="rounded-full bg-[#c4121d] px-2.5 py-0.5 text-xs font-bold text-[#fff2cc]">
                           {totalNonVeg} Non-Veg
                         </span>
                       </div>
@@ -369,7 +369,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
                     <span className="text-[#c69638]">•</span>
                     <span className="text-[#134a31]">{totalVeg} Veg</span>
                     <span>/</span>
-                    <span className="text-[#871124]">{totalNonVeg} Non-Veg</span>
+                    <span className="text-[#c4121d]">{totalNonVeg} Non-Veg</span>
                   </div>
 
                   {/* Food Allergies Field */}
@@ -419,7 +419,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
               className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-bold tracking-wide text-[#fffaf2] shadow-lg transition active:scale-[0.98] disabled:opacity-60 ${
                 status === "no"
                   ? "bg-gradient-to-r from-[#0e3a26] via-[#17583a] to-[#0e3a26] ring-1 ring-[#f3d78e]/65 hover:brightness-110"
-                  : "bg-gradient-to-r from-[#7d0f21] via-[#b01831] to-[#7d0f21] ring-1 ring-[#f3d78e]/75 hover:brightness-110"
+                  : "bg-gradient-to-r from-[#b8111b] via-[#e01e2b] to-[#b8111b] ring-1 ring-[#f3d78e]/80 hover:brightness-110"
               }`}
             >
               {submitting ? (

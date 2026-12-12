@@ -33,12 +33,12 @@ interface Spark {
   prevY: number;
 }
 
-// 60% Red, 30% Pine/Emerald Green, 10% Bright Gold Celebration Fireworks
+// 60% Classic Christmas Red, 30% Pine/Emerald Green, 10% Bright Gold Celebration Fireworks
 const PALETTES = [
-  ["#ff4d67", "#ff8fa3", "#fff0c4"], // Festive Red + Gold tips
-  ["#ff3855", "#d91e3a", "#f5d782"], // Royal Crimson + Champagne
+  ["#ff2e3b", "#ff7079", "#fff0c4"], // Bright Christmas Red + Gold tips
+  ["#e61926", "#c4121d", "#f5d782"], // Santa Ribbon Red + Champagne
   ["#34d399", "#10b981", "#fff2c8"], // Christmas Pine Green + Gold
-  ["#fff3d1", "#f4d483", "#ff4d67", "#34d399"], // Grand Holiday Trio
+  ["#fff3d1", "#f4d483", "#ff2e3b", "#34d399"], // Grand Holiday Trio
 ];
 
 export function FestiveFireworksCanvas({

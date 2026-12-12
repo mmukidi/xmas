@@ -12,9 +12,10 @@ export function SmoothScrollProvider() {
       return;
     }
 
-    // Silky inertial scroll for wheel/trackpad; preserves native 60fps iOS/Android WhatsApp touch momentum
+    // Ultra-silky Apple-style inertial scroll for wheel/trackpad; preserves native 60fps mobile touch momentum
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.068,
+      wheelMultiplier: 0.9,
       smoothWheel: true,
       syncTouch: false,
     });

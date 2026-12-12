@@ -174,14 +174,14 @@ export function PartyTicketCard({
             <PartyPopper className="h-3.5 w-3.5" />
             {updated ? "RSVP Updated!" : "You're Confirmed!"}
           </span>
-          <h3 className="font-serif-display text-2xl font-bold text-[#6e0d1e] sm:text-3xl">
+          <h3 className="font-serif-display text-2xl font-bold text-[#b8111b] sm:text-3xl">
             Your Christmas Party Ticket
           </h3>
         </div>
       </div>
 
       {/* Golden Perforated Luxury Party Ticket */}
-      <div className="relative overflow-hidden rounded-2xl border-2 border-[#d6ad52] bg-gradient-to-br from-[#6d0c1d] via-[#4a0714] to-[#0e3b26] p-4 text-left text-white shadow-xl">
+      <div className="relative overflow-hidden rounded-2xl border-2 border-[#d6ad52] bg-gradient-to-br from-[#b8111b] via-[#8f0c14] to-[#0e3b26] p-4 text-left text-white shadow-xl">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="space-y-1.5 text-center sm:text-left">
             <p className="text-[11px] font-bold tracking-[0.2em] text-[#f3d78e] uppercase">

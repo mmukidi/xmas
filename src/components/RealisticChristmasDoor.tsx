@@ -140,7 +140,7 @@ export function RealisticChristmasDoor({
         <div className="max-w-lg rounded-3xl border border-white/25 bg-[#120906]/68 px-5 py-3 shadow-[0_22px_50px_rgba(0,0,0,0.75)] backdrop-blur-xl backdrop-saturate-150 sm:px-7 sm:py-4">
           {guestName ? (
             <>
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-[#f3d78e]/70 bg-gradient-to-r from-[#7d0f22]/95 via-[#9e142b]/95 to-[#134a31]/95 px-4 py-1 text-[11px] font-extrabold tracking-[0.22em] text-[#fff2cc] uppercase shadow-md">
+              <p className="inline-flex items-center gap-1.5 rounded-full border border-[#f3d78e]/75 bg-gradient-to-r from-[#b8111b]/95 via-[#d91a26]/95 to-[#134a31]/95 px-4 py-1 text-[11px] font-extrabold tracking-[0.22em] text-[#fff2cc] uppercase shadow-md">
                 <Sparkles className="h-3.5 w-3.5 text-[#f3d78e]" />
                 Special Family Invitation For
                 <Sparkles className="h-3.5 w-3.5 text-[#f3d78e]" />
@@ -161,7 +161,7 @@ export function RealisticChristmasDoor({
             </>
           ) : (
             <>
-              <p className="inline-flex items-center gap-2 rounded-full border border-[#f3d78e]/55 bg-[#6e0d1e]/90 px-3.5 py-0.5 text-[11px] font-bold tracking-[0.2em] text-[#fff2cc] uppercase">
+              <p className="inline-flex items-center gap-2 rounded-full border border-[#f3d78e]/65 bg-[#c4121d]/92 px-3.5 py-0.5 text-[11px] font-bold tracking-[0.2em] text-[#fff2cc] uppercase">
                 <Sparkles className="h-3 w-3 text-[#f3d78e]" />
                 {EVENT_CONFIG.title}
               </p>
@@ -221,7 +221,7 @@ export function RealisticChristmasDoor({
           <button
             type="button"
             onClick={onOpenDoors}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-gradient-to-r from-[#871124] via-[#b81832] to-[#134a31] px-7 py-2.5 text-sm font-bold tracking-wider text-[#fff2cc] uppercase shadow-[0_14px_34px_rgba(0,0,0,0.85)] ring-1 ring-[#f3d78e]/85 transition hover:brightness-110 active:scale-95"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-gradient-to-r from-[#b8111b] via-[#de1b27] to-[#134a31] px-7 py-2.5 text-sm font-bold tracking-wider text-[#fff2cc] uppercase shadow-[0_14px_34px_rgba(0,0,0,0.82)] ring-1 ring-[#f3d78e]/85 transition hover:brightness-110 active:scale-95"
           >
             {guestName
               ? `Open Your Door, ${guestName}`
