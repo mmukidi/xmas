@@ -50,6 +50,83 @@ const SHEETS_WEBHOOK_URL =
   process.env.NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL || "";
 const SHEETS_SECRET = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_SECRET || "";
 const HOST_PIN = process.env.NEXT_PUBLIC_HOST_PIN || "3646";
+const NOTIFY_EMAIL = (
+  process.env.NEXT_PUBLIC_NOTIFY_EMAIL || "mmukidi@gmail.com"
+).trim();
+
+function formatNotificationTime(isoString: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(isoString)) + " ET";
+  } catch {
+    return isoString;
+  }
+}
+
+async function sendRsvpEmailNotification(
+  record: RsvpRecord,
+  updated: boolean
+): Promise<void> {
+  if (!NOTIFY_EMAIL || typeof fetch === "undefined") return;
+
+  const isYes = record.status === "yes";
+  const adults = (record.adultsVeg || 0) + (record.adultsNonVeg || 0);
+  const kids = (record.kidsVeg || 0) + (record.kidsNonVeg || 0);
+  const totalVeg = (record.adultsVeg || 0) + (record.kidsVeg || 0);
+  const totalNonVeg = (record.adultsNonVeg || 0) + (record.kidsNonVeg || 0);
+  const tag = updated ? " (Updated)" : "";
+
+  const subject = isYes
+    ? `🎄 Christmas RSVP YES${tag}: ${record.name} (${record.totalGuests} Guests — ${totalVeg} Veg / ${totalNonVeg} Non-Veg)`
+    : `🎄 Christmas RSVP NO${tag}: ${record.name}`;
+
+  const payload: Record<string, string> = {
+    _subject: subject,
+    _template: "table",
+    _captcha: "false",
+    "Guest / Family": record.name,
+    Response: isYes ? "Yes, Coming!" : "Can't Make It",
+    "Submission Type": updated ? "Updated RSVP" : "New RSVP",
+    "Contact (Phone / Email)": record.contact || "Not provided",
+    "Total Guests": isYes
+      ? `${record.totalGuests} (${adults} Adults, ${kids} Kids)`
+      : "0",
+    Vegetarian: isYes
+      ? `${totalVeg} (${record.adultsVeg} Adults, ${record.kidsVeg} Kids)`
+      : "0",
+    "Non-Veg": isYes
+      ? `${totalNonVeg} (${record.adultsNonVeg} Adults, ${record.kidsNonVeg} Kids)`
+      : "0",
+    "Food Allergies": record.allergies?.trim() || "None",
+    "Message / Note": record.message?.trim() || "None",
+    "Invited As": record.invitedAs?.trim() || "Universal Link",
+    "Submitted At": formatNotificationTime(record.updatedAt),
+  };
+
+  if (record.contact && record.contact.includes("@")) {
+    payload._replyto = record.contact.trim();
+  }
+
+  try {
+    await fetch(
+      `https://formsubmit.co/ajax/${encodeURIComponent(NOTIFY_EMAIL)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        keepalive: true,
+        body: JSON.stringify(payload),
+      }
+    );
+  } catch {
+    // Non-blocking notification — never interrupt guest RSVP confirmation
+  }
+}
 
 function generateId(prefix: string): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -331,6 +408,7 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
   }
   writeLocal(RSVP_STORAGE_KEY, records);
 
+  let sheetsSaved = false;
   if (SHEETS_WEBHOOK_URL) {
     try {
       const res = await fetch(SHEETS_WEBHOOK_URL, {
@@ -343,6 +421,7 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
         }),
       });
       if (res.ok) {
+        sheetsSaved = true;
         const data = (await res.json()) as {
           record?: RsvpRecord;
           updated?: boolean;
@@ -353,6 +432,11 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
     } catch {
       // Keep local record
     }
+  }
+
+  // Send direct email notification when Google Sheets Apps Script isn't handling it
+  if (!sheetsSaved && NOTIFY_EMAIL) {
+    void sendRsvpEmailNotification(finalRecord, updated);
   }
 
   return { ok: true, updated, record: finalRecord };

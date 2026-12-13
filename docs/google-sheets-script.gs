@@ -14,6 +14,7 @@
 var RSVP_SHEET_NAME = "RSVPs";
 var VISIT_SHEET_NAME = "Visits";
 var SHARED_SECRET = "";
+var NOTIFY_EMAIL = "mmukidi@gmail.com";
 
 var RSVP_HEADERS = [
   "id",
@@ -63,6 +64,149 @@ function jsonOutput_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
     ContentService.MimeType.JSON
   );
+}
+
+function escapeHtml_(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function sendRsvpNotificationEmail_(rec, updated) {
+  if (!NOTIFY_EMAIL) return;
+  try {
+    var isYes = rec.status === "yes";
+    var adults = Number(rec.adultsVeg || 0) + Number(rec.adultsNonVeg || 0);
+    var kids = Number(rec.kidsVeg || 0) + Number(rec.kidsNonVeg || 0);
+    var totalVeg = Number(rec.adultsVeg || 0) + Number(rec.kidsVeg || 0);
+    var totalNonVeg = Number(rec.adultsNonVeg || 0) + Number(rec.kidsNonVeg || 0);
+    var tag = updated ? " (Updated)" : "";
+
+    var subject = isYes
+      ? "🎄 Christmas RSVP YES" +
+        tag +
+        ": " +
+        rec.name +
+        " (" +
+        rec.totalGuests +
+        " Guests — " +
+        totalVeg +
+        " Veg / " +
+        totalNonVeg +
+        " Non-Veg)"
+      : "🎄 Christmas RSVP NO" + tag + ": " + rec.name;
+
+    var plainLines = [
+      "Christmas at Minu & Manu's — New RSVP Notification",
+      "--------------------------------------------------",
+      "Guest / Family: " + rec.name,
+      "Response: " + (isYes ? "Yes, Coming!" : "Can't Make It"),
+      "Submission Type: " + (updated ? "Updated RSVP" : "New RSVP"),
+      "Contact: " + (rec.contact || "Not provided"),
+      "Total Guests: " +
+        (isYes
+          ? rec.totalGuests + " (" + adults + " Adults, " + kids + " Kids)"
+          : "0"),
+      "Vegetarian: " +
+        (isYes
+          ? totalVeg +
+            " (" +
+            rec.adultsVeg +
+            " Adults, " +
+            rec.kidsVeg +
+            " Kids)"
+          : "0"),
+      "Non-Veg: " +
+        (isYes
+          ? totalNonVeg +
+            " (" +
+            rec.adultsNonVeg +
+            " Adults, " +
+            rec.kidsNonVeg +
+            " Kids)"
+          : "0"),
+      "Food Allergies: " + (rec.allergies || "None"),
+      "Message / Note: " + (rec.message || "None"),
+      "Invited As: " + (rec.invitedAs || "Universal Link"),
+      "Updated At: " + rec.updatedAt,
+    ];
+
+    var rows = [
+      ["Guest / Family", rec.name],
+      ["Response", isYes ? "Yes, Coming!" : "Can't Make It"],
+      ["Submission Type", updated ? "Updated RSVP" : "New RSVP"],
+      ["Contact", rec.contact || "Not provided"],
+      [
+        "Total Guests",
+        isYes
+          ? rec.totalGuests + " (" + adults + " Adults, " + kids + " Kids)"
+          : "0",
+      ],
+      [
+        "Vegetarian",
+        isYes
+          ? totalVeg +
+            " (" +
+            rec.adultsVeg +
+            " Adults, " +
+            rec.kidsVeg +
+            " Kids)"
+          : "0",
+      ],
+      [
+        "Non-Veg",
+        isYes
+          ? totalNonVeg +
+            " (" +
+            rec.adultsNonVeg +
+            " Adults, " +
+            rec.kidsNonVeg +
+            " Kids)"
+          : "0",
+      ],
+      ["Food Allergies", rec.allergies || "None"],
+      ["Message / Note", rec.message || "None"],
+      ["Invited As", rec.invitedAs || "Universal Link"],
+    ];
+
+    var htmlRows = rows
+      .map(function (pair) {
+        return (
+          '<tr><td style="padding:8px 12px;border-bottom:1px solid #eee;font-weight:600;color:#555;width:160px;">' +
+          escapeHtml_(pair[0]) +
+          '</td><td style="padding:8px 12px;border-bottom:1px solid #eee;color:#111;">' +
+          escapeHtml_(pair[1]) +
+          "</td></tr>"
+        );
+      })
+      .join("");
+
+    var htmlBody =
+      '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;border:1px solid #e5d5b5;border-radius:12px;overflow:hidden;">' +
+      '<div style="background:#c4121d;color:#fff;padding:18px 20px;">' +
+      '<h2 style="margin:0;font-size:18px;">🎄 Christmas at Minu &amp; Manu&#39;s</h2>' +
+      '<p style="margin:4px 0 0;font-size:13px;opacity:0.9;">' +
+      escapeHtml_(updated ? "Updated RSVP Received" : "New RSVP Received") +
+      "</p></div>" +
+      '<table style="width:100%;border-collapse:collapse;font-size:14px;">' +
+      htmlRows +
+      "</table></div>";
+
+    var mailOptions = {
+      to: NOTIFY_EMAIL,
+      subject: subject,
+      body: plainLines.join("\n"),
+      htmlBody: htmlBody,
+    };
+    if (rec.contact && String(rec.contact).indexOf("@") !== -1) {
+      mailOptions.replyTo = String(rec.contact).trim();
+    }
+    MailApp.sendEmail(mailOptions);
+  } catch (err) {
+    // Never fail RSVP persistence if mail quota/permission is unavailable
+  }
 }
 
 function readRsvps_() {
@@ -211,10 +355,12 @@ function doPost(e) {
 
     if (existingRow > 0) {
       sheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
+      sendRsvpNotificationEmail_(finalRecord, true);
       return jsonOutput_({ record: finalRecord, updated: true });
     }
 
     sheet.appendRow(rowValues);
+    sendRsvpNotificationEmail_(finalRecord, false);
     return jsonOutput_({ record: finalRecord, updated: false });
   }
 
