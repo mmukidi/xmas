@@ -53,6 +53,7 @@ const HOST_PIN = process.env.NEXT_PUBLIC_HOST_PIN || "3646";
 const NOTIFY_EMAIL = (
   process.env.NEXT_PUBLIC_NOTIFY_EMAIL || "mmukidi@gmail.com"
 ).trim();
+const WEB3FORMS_KEY = (process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "").trim();
 
 function formatNotificationTime(isoString: string): string {
   try {
@@ -83,10 +84,7 @@ async function sendRsvpEmailNotification(
     ? `🎄 Christmas RSVP YES${tag}: ${record.name} (${record.totalGuests} Guests — ${totalVeg} Veg / ${totalNonVeg} Non-Veg)`
     : `🎄 Christmas RSVP NO${tag}: ${record.name}`;
 
-  const payload: Record<string, string> = {
-    _subject: subject,
-    _template: "table",
-    _captcha: "false",
+  const fields: Record<string, string> = {
     "Guest / Family": record.name,
     Response: isYes ? "Yes, Coming!" : "Can't Make It",
     "Submission Type": updated ? "Updated RSVP" : "New RSVP",
@@ -106,23 +104,59 @@ async function sendRsvpEmailNotification(
     "Submitted At": formatNotificationTime(record.updatedAt),
   };
 
-  if (record.contact && record.contact.includes("@")) {
-    payload._replyto = record.contact.trim();
-  }
-
-  try {
-    await fetch(
-      `https://formsubmit.co/ajax/${encodeURIComponent(NOTIFY_EMAIL)}`,
-      {
+  // Primary instant email delivery via Web3Forms (sub-second, reliable)
+  if (WEB3FORMS_KEY) {
+    try {
+      const web3Payload: Record<string, string> = {
+        access_key: WEB3FORMS_KEY,
+        subject,
+        from_name: "Christmas at Minu & Manu's",
+        ...fields,
+      };
+      if (record.contact && record.contact.includes("@")) {
+        web3Payload.replyto = record.contact.trim();
+      }
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         keepalive: true,
-        body: JSON.stringify(payload),
-      }
-    );
+        body: JSON.stringify(web3Payload),
+      });
+      if (res.ok) return;
+    } catch {
+      // Fall through to FormSubmit fallback
+    }
+  }
+
+  // Fallback via FormSubmit (unescaped email path + explicit _url)
+  const payload: Record<string, string> = {
+    _subject: subject,
+    _template: "table",
+    _captcha: "false",
+    _url:
+      typeof window !== "undefined"
+        ? window.location.href
+        : "https://mmukidi.github.io/xmas/",
+    ...fields,
+  };
+
+  if (record.contact && record.contact.includes("@")) {
+    payload._replyto = record.contact.trim();
+  }
+
+  try {
+    await fetch(`https://formsubmit.co/ajax/${NOTIFY_EMAIL}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      keepalive: true,
+      body: JSON.stringify(payload),
+    });
   } catch {
     // Non-blocking notification — never interrupt guest RSVP confirmation
   }

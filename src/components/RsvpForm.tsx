@@ -271,7 +271,7 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
               </button>
             </div>
 
-            {/* Name & REQUIRED Phone / Email */}
+            {/* Name & Optional Phone / Email */}
             <div className="grid gap-2.5 sm:grid-cols-2">
               <input
                 type="text"
@@ -284,11 +284,10 @@ export function RsvpForm({ defaultGuestName, onYesCelebrate }: RsvpFormProps) {
               />
               <input
                 type="text"
-                required
-                aria-label="Phone Number or Email"
+                aria-label="Phone Number or Email (optional)"
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
-                placeholder="Phone Number (or Email) *"
+                placeholder="Phone Number or Email (optional)"
                 className="w-full rounded-xl border border-[#cbb79b] bg-white px-3.5 py-2.5 text-base text-[#2b0710] outline-none placeholder:text-[#7c5c63] focus:border-[#871124]"
               />
             </div>

@@ -55,6 +55,7 @@ jobs:
           NEXT_PUBLIC_GOOGLE_SHEETS_SECRET: ${{ vars.NEXT_PUBLIC_GOOGLE_SHEETS_SECRET }}
           NEXT_PUBLIC_HOST_PIN: ${{ vars.NEXT_PUBLIC_HOST_PIN }}
           NEXT_PUBLIC_NOTIFY_EMAIL: ${{ vars.NEXT_PUBLIC_NOTIFY_EMAIL }}
+          NEXT_PUBLIC_WEB3FORMS_KEY: ${{ vars.NEXT_PUBLIC_WEB3FORMS_KEY }}
         run: npm run build
 
       - name: Ensure .nojekyll for Next.js _next assets

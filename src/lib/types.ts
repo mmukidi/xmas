@@ -13,8 +13,9 @@ export const rsvpInputSchema = z
     contact: z
       .string()
       .trim()
-      .min(7, "Please enter a phone number or email so we can send reminders")
-      .max(140),
+      .max(140)
+      .optional()
+      .default(""),
     status: rsvpStatusSchema,
     adultsVeg: z.coerce.number().int().min(0).max(15).default(0),
     adultsNonVeg: z.coerce.number().int().min(0).max(15).default(0),
