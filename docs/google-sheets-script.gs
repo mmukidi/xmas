@@ -216,16 +216,22 @@ function readRsvps_() {
   for (var i = 1; i < values.length; i++) {
     var row = values[i];
     if (!row[0]) continue;
+    var status = String(row[3] || "no");
+    var isYes = status === "yes";
+    var adultsVeg = isYes ? Number(row[4] || 0) : 0;
+    var adultsNonVeg = isYes ? Number(row[5] || 0) : 0;
+    var kidsVeg = isYes ? Number(row[6] || 0) : 0;
+    var kidsNonVeg = isYes ? Number(row[7] || 0) : 0;
     records.push({
       id: String(row[0]),
       name: String(row[1]),
       contact: String(row[2] || ""),
-      status: String(row[3]),
-      adultsVeg: Number(row[4] || 0),
-      adultsNonVeg: Number(row[5] || 0),
-      kidsVeg: Number(row[6] || 0),
-      kidsNonVeg: Number(row[7] || 0),
-      totalGuests: Number(row[8] || 0),
+      status: status,
+      adultsVeg: adultsVeg,
+      adultsNonVeg: adultsNonVeg,
+      kidsVeg: kidsVeg,
+      kidsNonVeg: kidsNonVeg,
+      totalGuests: adultsVeg + adultsNonVeg + kidsVeg + kidsNonVeg,
       allergies: String(row[9] || ""),
       message: String(row[10] || ""),
       invitedAs: String(row[11] || ""),
@@ -304,14 +310,19 @@ function doPost(e) {
 
   if (body.action === "upsert" && body.record) {
     var rec = body.record;
-    var matchKey = String(rec.contact || rec.name || "").trim().toLowerCase();
+    var normName = String(rec.name || "").trim().toLowerCase();
+    var normContact = String(rec.contact || "").trim().toLowerCase();
     var existingRow = -1;
     var existingId = rec.id;
     var existingCreatedAt = rec.createdAt;
 
     for (var j = 1; j < values.length; j++) {
-      var rowKey = String(values[j][2] || values[j][1] || "").trim().toLowerCase();
-      if (rowKey === matchKey) {
+      var rowName = String(values[j][1] || "").trim().toLowerCase();
+      var rowContact = String(values[j][2] || "").trim().toLowerCase();
+      if (
+        (normContact && rowContact && rowContact === normContact) ||
+        (normName && rowName === normName)
+      ) {
         existingRow = j + 1;
         existingId = String(values[j][0]);
         existingCreatedAt = String(values[j][12]);
@@ -319,17 +330,23 @@ function doPost(e) {
       }
     }
 
+    var isYes = rec.status === "yes";
+    var aVeg = isYes ? Number(rec.adultsVeg || 0) : 0;
+    var aNonVeg = isYes ? Number(rec.adultsNonVeg || 0) : 0;
+    var kVeg = isYes ? Number(rec.kidsVeg || 0) : 0;
+    var kNonVeg = isYes ? Number(rec.kidsNonVeg || 0) : 0;
+
     var finalRecord = {
       id: existingId,
       name: rec.name,
       contact: rec.contact || "",
       status: rec.status,
-      adultsVeg: Number(rec.adultsVeg || 0),
-      adultsNonVeg: Number(rec.adultsNonVeg || 0),
-      kidsVeg: Number(rec.kidsVeg || 0),
-      kidsNonVeg: Number(rec.kidsNonVeg || 0),
-      totalGuests: Number(rec.totalGuests || 0),
-      allergies: rec.allergies || "",
+      adultsVeg: aVeg,
+      adultsNonVeg: aNonVeg,
+      kidsVeg: kVeg,
+      kidsNonVeg: kNonVeg,
+      totalGuests: aVeg + aNonVeg + kVeg + kNonVeg,
+      allergies: isYes ? rec.allergies || "" : "",
       message: rec.message || "",
       invitedAs: rec.invitedAs || "",
       createdAt: existingCreatedAt,

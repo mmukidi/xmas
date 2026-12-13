@@ -207,6 +207,40 @@ export function AdminDashboard() {
     [records]
   );
 
+  const allergyNotes = useMemo(
+    () =>
+      comingList
+        .filter((r) => r.allergies && r.allergies.trim().length > 0)
+        .map((r) => ({ id: r.id, name: r.name, allergies: r.allergies.trim() })),
+    [comingList]
+  );
+
+  const buildFoodOrderSummaryText = () => {
+    const aVeg = stats?.adultsVeg ?? 0;
+    const aNonVeg = stats?.adultsNonVeg ?? 0;
+    const kVeg = stats?.kidsVeg ?? 0;
+    const kNonVeg = stats?.kidsNonVeg ?? 0;
+    const tAdults = stats?.totalAdults ?? 0;
+    const tKids = stats?.totalKids ?? 0;
+    const tVeg = stats?.totalVeg ?? 0;
+    const tNonVeg = stats?.totalNonVeg ?? 0;
+    const total = stats?.totalHeadcount ?? 0;
+    const allergyLine =
+      allergyNotes.length > 0
+        ? allergyNotes.map((a) => `${a.name}: ${a.allergies}`).join("; ")
+        : "None reported";
+    return [
+      "🎄 Christmas at Minu & Manu's — Food Order Summary (Dec 25)",
+      `• Adults Vegetarian: ${aVeg}`,
+      `• Adults Non-Veg: ${aNonVeg} (Total Adults: ${tAdults})`,
+      `• Kids Vegetarian: ${kVeg}`,
+      `• Kids Non-Veg: ${kNonVeg} (Total Kids: ${tKids})`,
+      `• Overall Split: ${tVeg} Veg / ${tNonVeg} Non-Veg`,
+      `• Grand Total Coming: ${total} Guests (${comingList.length} Parties)`,
+      `• Food Allergies: ${allergyLine}`,
+    ].join("\n");
+  };
+
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
     return records.filter((r) => {
@@ -219,6 +253,22 @@ export function AdminDashboard() {
       );
     });
   }, [records, search, statusFilter]);
+
+  const filteredTotals = useMemo(() => {
+    return filteredRecords.reduce(
+      (acc, r) => {
+        if (r.status === "yes") {
+          acc.adultsVeg += Number(r.adultsVeg) || 0;
+          acc.adultsNonVeg += Number(r.adultsNonVeg) || 0;
+          acc.kidsVeg += Number(r.kidsVeg) || 0;
+          acc.kidsNonVeg += Number(r.kidsNonVeg) || 0;
+          acc.totalGuests += Number(r.totalGuests) || 0;
+        }
+        return acc;
+      },
+      { adultsVeg: 0, adultsNonVeg: 0, kidsVeg: 0, kidsNonVeg: 0, totalGuests: 0 }
+    );
+  }, [filteredRecords]);
 
   const enrichedVisits = useMemo(() => {
     return visits
@@ -575,71 +625,178 @@ export function AdminDashboard() {
         {/* === TAB 1: OVERALL SUMMARY (FULL ADULTS & KIDS × VEG & NON-VEG + COMING VS NOT COMING) === */}
         {activeTab === "summary" && (
           <div className="space-y-6">
-            {/* Catering Matrix Table */}
+            {/* Food Ordering Split: 4 Prominent Buckets + Matrix Table */}
             <section className="rounded-2xl bg-white p-6 shadow-xl">
-              <h2 className="text-xl font-extrabold text-slate-900">
-                Full Catering &amp; Headcount Summary
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Exact breakdown of Adults and Kids by Vegetarian and Non-Veg for
-                all confirmed guests.
-              </p>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-extrabold text-slate-900">
+                    Food Order &amp; Headcount Breakdown
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Exact split of Adults &amp; Kids across Vegetarian and Non-Veg
+                    so you can order food accurately.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyText("food-order-summary", buildFoodOrderSummaryText())
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#134a31] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#196140]"
+                >
+                  {copiedKey === "food-order-summary" ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  {copiedKey === "food-order-summary"
+                    ? "Copied Food Summary!"
+                    : "Copy Food Order Summary"}
+                </button>
+              </div>
+
+              {/* 4 Dedicated Catering Buckets */}
+              <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="rounded-2xl border-2 border-[#134a31]/30 bg-[#f2fbf6] p-4">
+                  <p className="text-xs font-extrabold tracking-wider text-[#134a31] uppercase">
+                    🌿 Adults — Veg
+                  </p>
+                  <p
+                    data-testid="stat-adults-veg"
+                    className="mt-1 text-3xl font-extrabold text-[#0c3a25]"
+                  >
+                    {stats?.adultsVeg ?? 0}
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold text-slate-600">
+                    Adult vegetarian plates
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border-2 border-[#c4121d]/30 bg-[#fff3f4] p-4">
+                  <p className="text-xs font-extrabold tracking-wider text-[#b8111b] uppercase">
+                    🍗 Adults — Non-Veg
+                  </p>
+                  <p
+                    data-testid="stat-adults-nonveg"
+                    className="mt-1 text-3xl font-extrabold text-[#8e0d15]"
+                  >
+                    {stats?.adultsNonVeg ?? 0}
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold text-slate-600">
+                    Adult non-veg plates
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border-2 border-emerald-600/30 bg-emerald-50/75 p-4">
+                  <p className="text-xs font-extrabold tracking-wider text-emerald-800 uppercase">
+                    🌿 Kids — Veg
+                  </p>
+                  <p
+                    data-testid="stat-kids-veg"
+                    className="mt-1 text-3xl font-extrabold text-emerald-950"
+                  >
+                    {stats?.kidsVeg ?? 0}
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold text-slate-600">
+                    Kids vegetarian plates
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border-2 border-rose-600/30 bg-rose-50/75 p-4">
+                  <p className="text-xs font-extrabold tracking-wider text-rose-800 uppercase">
+                    🍗 Kids — Non-Veg
+                  </p>
+                  <p
+                    data-testid="stat-kids-nonveg"
+                    className="mt-1 text-3xl font-extrabold text-rose-950"
+                  >
+                    {stats?.kidsNonVeg ?? 0}
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold text-slate-600">
+                    Kids non-veg plates
+                  </p>
+                </div>
+              </div>
 
               <div className="mt-5 overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm">
+                <table className="w-full border-collapse text-left text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b-2 border-slate-200 bg-slate-50 text-xs font-extrabold tracking-wider text-slate-700 uppercase">
-                      <th className="px-4 py-3">Category</th>
-                      <th className="px-4 py-3 text-[#134a31]">
-                        🌿 Vegetarian
+                    <tr className="border-b-2 border-slate-200 bg-slate-50 text-[11px] font-extrabold tracking-wider text-slate-700 uppercase sm:text-xs">
+                      <th className="px-2 py-2.5 sm:px-4 sm:py-3">Group</th>
+                      <th className="px-2 py-2.5 whitespace-nowrap text-[#134a31] sm:px-4 sm:py-3">
+                        🌿 Veg
                       </th>
-                      <th className="px-4 py-3 text-[#871124]">
+                      <th className="px-2 py-2.5 whitespace-nowrap text-[#b8111b] sm:px-4 sm:py-3">
                         🍗 Non-Veg
                       </th>
-                      <th className="px-4 py-3 text-slate-900">Total</th>
+                      <th className="px-2 py-2.5 whitespace-nowrap text-slate-900 sm:px-4 sm:py-3">
+                        Total
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 font-semibold">
                     <tr>
-                      <td className="px-4 py-3.5 text-slate-900">Adults</td>
-                      <td className="px-4 py-3.5 text-lg font-bold text-[#134a31]">
+                      <td className="px-2 py-3 text-slate-900 sm:px-4 sm:py-3.5">
+                        Adults
+                      </td>
+                      <td className="px-2 py-3 text-base font-bold text-[#134a31] sm:px-4 sm:py-3.5 sm:text-lg">
                         {stats?.adultsVeg ?? 0}
                       </td>
-                      <td className="px-4 py-3.5 text-lg font-bold text-[#871124]">
+                      <td className="px-2 py-3 text-base font-bold text-[#b8111b] sm:px-4 sm:py-3.5 sm:text-lg">
                         {stats?.adultsNonVeg ?? 0}
                       </td>
-                      <td className="px-4 py-3.5 text-lg font-extrabold text-slate-900">
-                        {stats?.totalAdults ?? 0}
+                      <td className="px-2 py-3 whitespace-nowrap text-base font-extrabold text-slate-900 sm:px-4 sm:py-3.5 sm:text-lg">
+                        {stats?.totalAdults ?? 0} Adults
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-4 py-3.5 text-slate-900">Kids</td>
-                      <td className="px-4 py-3.5 text-lg font-bold text-[#134a31]">
+                      <td className="px-2 py-3 text-slate-900 sm:px-4 sm:py-3.5">
+                        Kids
+                      </td>
+                      <td className="px-2 py-3 text-base font-bold text-[#134a31] sm:px-4 sm:py-3.5 sm:text-lg">
                         {stats?.kidsVeg ?? 0}
                       </td>
-                      <td className="px-4 py-3.5 text-lg font-bold text-[#871124]">
+                      <td className="px-2 py-3 text-base font-bold text-[#b8111b] sm:px-4 sm:py-3.5 sm:text-lg">
                         {stats?.kidsNonVeg ?? 0}
                       </td>
-                      <td className="px-4 py-3.5 text-lg font-extrabold text-slate-900">
-                        {stats?.totalKids ?? 0}
+                      <td className="px-2 py-3 whitespace-nowrap text-base font-extrabold text-slate-900 sm:px-4 sm:py-3.5 sm:text-lg">
+                        {stats?.totalKids ?? 0} Kids
                       </td>
                     </tr>
-                    <tr className="bg-amber-50/70">
-                      <td className="px-4 py-4 font-extrabold text-slate-900">
-                        OVERALL TOTAL
+                    <tr className="bg-amber-50/80">
+                      <td className="px-2 py-3.5 font-extrabold text-slate-900 sm:px-4 sm:py-4">
+                        TOTAL
                       </td>
-                      <td className="px-4 py-4 text-xl font-extrabold text-[#134a31]">
+                      <td className="px-2 py-3.5 whitespace-nowrap text-base font-extrabold text-[#134a31] sm:px-4 sm:py-4 sm:text-xl">
                         {stats?.totalVeg ?? 0} Veg
                       </td>
-                      <td className="px-4 py-4 text-xl font-extrabold text-[#871124]">
+                      <td className="px-2 py-3.5 whitespace-nowrap text-base font-extrabold text-[#b8111b] sm:px-4 sm:py-4 sm:text-xl">
                         {stats?.totalNonVeg ?? 0} Non-Veg
                       </td>
-                      <td className="px-4 py-4 text-2xl font-extrabold text-slate-900">
+                      <td className="px-2 py-3.5 whitespace-nowrap text-base font-extrabold text-slate-900 sm:px-4 sm:py-4 sm:text-2xl">
                         {stats?.totalHeadcount ?? 0} Guests
                       </td>
                     </tr>
                   </tbody>
                 </table>
+              </div>
+
+              {/* Food Allergies Summary for Catering */}
+              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs">
+                <span className="font-extrabold tracking-wide text-amber-900 uppercase">
+                  Food Allergies Reported ({allergyNotes.length}):
+                </span>{" "}
+                {allergyNotes.length === 0 ? (
+                  <span className="font-medium text-amber-900/80">
+                    None reported yet.
+                  </span>
+                ) : (
+                  <span className="font-semibold text-amber-950">
+                    {allergyNotes
+                      .map((a) => `${a.name} (${a.allergies})`)
+                      .join(" • ")}
+                  </span>
+                )}
               </div>
             </section>
 
@@ -871,6 +1028,41 @@ export function AdminDashboard() {
                       </tr>
                     ))}
                   </tbody>
+                  <tfoot>
+                    <tr className="border-t-2 border-slate-300 bg-amber-50/80 text-xs font-extrabold text-slate-900">
+                      <td className="px-3 py-3" colSpan={2}>
+                        FILTERED TOTALS ({filteredRecords.length}{" "}
+                        {filteredRecords.length === 1 ? "Party" : "Parties"})
+                      </td>
+                      <td className="px-3 py-3">
+                        <span className="text-[#134a31]">
+                          {filteredTotals.adultsVeg} Veg
+                        </span>{" "}
+                        /{" "}
+                        <span className="text-[#b8111b]">
+                          {filteredTotals.adultsNonVeg} Non-Veg
+                        </span>
+                      </td>
+                      <td className="px-3 py-3">
+                        <span className="text-[#134a31]">
+                          {filteredTotals.kidsVeg} Veg
+                        </span>{" "}
+                        /{" "}
+                        <span className="text-[#b8111b]">
+                          {filteredTotals.kidsNonVeg} Non-Veg
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 text-base font-extrabold text-slate-900">
+                        {filteredTotals.totalGuests}
+                      </td>
+                      <td className="px-3 py-3" colSpan={2}>
+                        Veg: {filteredTotals.adultsVeg + filteredTotals.kidsVeg}{" "}
+                        • Non-Veg:{" "}
+                        {filteredTotals.adultsNonVeg +
+                          filteredTotals.kidsNonVeg}
+                      </td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
             )}

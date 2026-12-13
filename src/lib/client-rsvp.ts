@@ -410,12 +410,16 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
 
   const input = parsed.data;
   const now = new Date().toISOString();
-  const matchKey = (input.contact || input.name).trim().toLowerCase();
+  const normName = input.name.trim().toLowerCase();
+  const normContact = input.contact.trim().toLowerCase();
 
   const records = readLocal<RsvpRecord>(RSVP_STORAGE_KEY);
-  const existingIdx = records.findIndex(
-    (item) => (item.contact || item.name).trim().toLowerCase() === matchKey
-  );
+  const existingIdx = records.findIndex((item) => {
+    const itemContact = (item.contact || "").trim().toLowerCase();
+    const itemName = (item.name || "").trim().toLowerCase();
+    if (normContact && itemContact && itemContact === normContact) return true;
+    return itemName === normName;
+  });
 
   let updated = false;
   let finalRecord: RsvpRecord;
@@ -448,6 +452,7 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
       const res = await fetch(SHEETS_WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
+        redirect: "follow",
         body: JSON.stringify({
           action: "upsert",
           secret: SHEETS_SECRET,
@@ -455,13 +460,24 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
         }),
       });
       if (res.ok) {
-        sheetsSaved = true;
         const data = (await res.json()) as {
+          error?: string;
           record?: RsvpRecord;
           updated?: boolean;
         };
-        if (data.record) finalRecord = data.record;
-        if (typeof data.updated === "boolean") updated = data.updated;
+        if (!data.error) {
+          sheetsSaved = true;
+          if (data.record) {
+            finalRecord = data.record;
+            // Sync any server-assigned ID/timestamps back to local cache
+            const idx = records.findIndex((r) => r.id === finalRecord.id || r.name.trim().toLowerCase() === normName);
+            if (idx >= 0) {
+              records[idx] = finalRecord;
+              writeLocal(RSVP_STORAGE_KEY, records);
+            }
+          }
+          if (typeof data.updated === "boolean") updated = data.updated;
+        }
       }
     } catch {
       // Keep local record
@@ -514,10 +530,10 @@ export function computeRsvpStats(
   for (const r of records) {
     if (r.status === "yes") {
       yesResponses += 1;
-      adultsVeg += r.adultsVeg || 0;
-      adultsNonVeg += r.adultsNonVeg || 0;
-      kidsVeg += r.kidsVeg || 0;
-      kidsNonVeg += r.kidsNonVeg || 0;
+      adultsVeg += Number(r.adultsVeg) || 0;
+      adultsNonVeg += Number(r.adultsNonVeg) || 0;
+      kidsVeg += Number(r.kidsVeg) || 0;
+      kidsNonVeg += Number(r.kidsNonVeg) || 0;
     } else {
       noResponses += 1;
     }
