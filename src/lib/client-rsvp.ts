@@ -51,7 +51,7 @@ const SHEETS_WEBHOOK_URL =
 const SHEETS_SECRET = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_SECRET || "";
 const HOST_PIN = process.env.NEXT_PUBLIC_HOST_PIN || "3646";
 const NOTIFY_EMAIL = (
-  process.env.NEXT_PUBLIC_NOTIFY_EMAIL || "mmukidi@gmail.com"
+  process.env.NEXT_PUBLIC_NOTIFY_EMAIL || "7b6f5c452ceaefff3da7e38da6926df0"
 ).trim();
 const WEB3FORMS_KEY = (process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "").trim();
 
