@@ -35,7 +35,7 @@ import {
 import { EVENT_CONFIG, formatNameToSlug } from "@/config/event";
 import { BASE_PATH } from "@/lib/assets";
 import {
-  clearAllLocalData,
+  clearAllData,
   computeRsvpStats,
   downloadRsvpsCsv,
   downloadVisitsCsv,
@@ -308,13 +308,18 @@ export function AdminDashboard() {
   const handleClearAllData = async () => {
     if (
       !window.confirm(
-        "Clear all saved RSVPs and link-open logs from this browser? This resets all counts to 0."
+        `Clear all ${records.length} saved RSVPs and ${visits.length} link-open logs from Google Firebase and this browser? This resets all counts to 0.`
       )
     ) {
       return;
     }
-    clearAllLocalData();
-    await fetchAllData();
+    setLoading(true);
+    try {
+      await clearAllData(records, visits);
+      await fetchAllData();
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleShareCardAndLink = async () => {

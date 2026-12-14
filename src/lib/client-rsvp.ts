@@ -46,6 +46,12 @@ export function clearAllLocalData(): void {
   }
 }
 
+const FIREBASE_DB_URL = (
+  process.env.NEXT_PUBLIC_FIREBASE_DB_URL ||
+  "https://minu-manu-xmas-2026-default-rtdb.firebaseio.com"
+)
+  .trim()
+  .replace(/\/+$/, "");
 const SHEETS_WEBHOOK_URL =
   process.env.NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL || "";
 const SHEETS_SECRET = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_SECRET || "";
@@ -54,6 +60,196 @@ const NOTIFY_EMAIL = (
   process.env.NEXT_PUBLIC_NOTIFY_EMAIL || "7b6f5c452ceaefff3da7e38da6926df0"
 ).trim();
 const WEB3FORMS_KEY = (process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "").trim();
+
+function sanitizeFirebaseKey(raw: string): string {
+  return raw.replace(/[.#$\[\]/]/g, "_");
+}
+
+function normalizeRsvpRecord(raw: Partial<RsvpRecord>): RsvpRecord {
+  const isYes = raw.status === "yes";
+  const adultsVeg = isYes ? Number(raw.adultsVeg) || 0 : 0;
+  const adultsNonVeg = isYes ? Number(raw.adultsNonVeg) || 0 : 0;
+  const kidsVeg = isYes ? Number(raw.kidsVeg) || 0 : 0;
+  const kidsNonVeg = isYes ? Number(raw.kidsNonVeg) || 0 : 0;
+  const now = new Date().toISOString();
+  return {
+    id: String(raw.id || generateId("rsvp")),
+    name: String(raw.name || "").trim(),
+    contact: String(raw.contact || "").trim(),
+    status: isYes ? "yes" : "no",
+    adultsVeg,
+    adultsNonVeg,
+    kidsVeg,
+    kidsNonVeg,
+    totalGuests: adultsVeg + adultsNonVeg + kidsVeg + kidsNonVeg,
+    allergies: isYes ? String(raw.allergies || "").trim() : "",
+    message: String(raw.message || "").trim(),
+    invitedAs: String(raw.invitedAs || "").trim(),
+    createdAt: String(raw.createdAt || raw.updatedAt || now),
+    updatedAt: String(raw.updatedAt || now),
+  };
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs = 6000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer =
+    typeof window !== "undefined"
+      ? window.setTimeout(() => controller.abort(), timeoutMs)
+      : setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    if (typeof window !== "undefined") {
+      window.clearTimeout(timer as number);
+    } else {
+      clearTimeout(timer);
+    }
+  }
+}
+
+async function fetchFirebaseRsvps(): Promise<RsvpRecord[] | null> {
+  if (!FIREBASE_DB_URL) return null;
+  try {
+    const res = await fetchWithTimeout(
+      `${FIREBASE_DB_URL}/rsvps.json`,
+      { cache: "no-store" },
+      5000
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as Record<string, Partial<RsvpRecord>> | null;
+    if (!data || typeof data !== "object") return [];
+    return Object.entries(data)
+      .filter(([, val]) => val && typeof val === "object" && val.name)
+      .map(([key, val]) => normalizeRsvpRecord({ ...val, id: val.id || key }))
+      .sort(
+        (a, b) =>
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      );
+  } catch {
+    return null;
+  }
+}
+
+async function putFirebaseRsvp(record: RsvpRecord): Promise<boolean> {
+  if (!FIREBASE_DB_URL) return false;
+  const key = sanitizeFirebaseKey(record.id);
+  const url = `${FIREBASE_DB_URL}/rsvps/${encodeURIComponent(key)}.json`;
+  const payload = JSON.stringify({ ...record, id: key });
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetchWithTimeout(
+        url,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+        },
+        7000
+      );
+      if (res.ok) return true;
+    } catch {
+      // Retry once on transient mobile network glitch
+    }
+  }
+  return false;
+}
+
+async function deleteFirebaseRsvp(id: string): Promise<boolean> {
+  if (!FIREBASE_DB_URL) return false;
+  try {
+    const key = sanitizeFirebaseKey(id);
+    const res = await fetchWithTimeout(
+      `${FIREBASE_DB_URL}/rsvps/${encodeURIComponent(key)}.json`,
+      { method: "DELETE" },
+      5000
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function fetchFirebaseVisits(): Promise<VisitRecord[] | null> {
+  if (!FIREBASE_DB_URL) return null;
+  try {
+    const res = await fetchWithTimeout(
+      `${FIREBASE_DB_URL}/visits.json`,
+      { cache: "no-store" },
+      5000
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as Record<string, Partial<VisitRecord>> | null;
+    if (!data || typeof data !== "object") return [];
+    return Object.entries(data)
+      .filter(([, val]) => val && typeof val === "object" && val.guestLabel)
+      .map(([key, val]) => ({
+        id: String(val.id || key),
+        guestLabel: String(val.guestLabel || "Universal Link Visitor"),
+        openedAt: String(val.openedAt || ""),
+        location: String(val.location || ""),
+        timezone: String(val.timezone || ""),
+        device: String(val.device || ""),
+        source: String(val.source || ""),
+        urlQuery: String(val.urlQuery || "/"),
+      }))
+      .sort(
+        (a, b) =>
+          new Date(b.openedAt).getTime() - new Date(a.openedAt).getTime()
+      );
+  } catch {
+    return null;
+  }
+}
+
+async function putFirebaseVisit(visit: VisitRecord): Promise<void> {
+  if (!FIREBASE_DB_URL) return;
+  try {
+    const key = sanitizeFirebaseKey(visit.id);
+    await fetch(
+      `${FIREBASE_DB_URL}/visits/${encodeURIComponent(key)}.json`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({ ...visit, id: key }),
+      }
+    );
+  } catch {
+    // Best-effort remote visit log
+  }
+}
+
+async function deleteFirebaseVisit(id: string): Promise<void> {
+  if (!FIREBASE_DB_URL) return;
+  try {
+    const key = sanitizeFirebaseKey(id);
+    await fetchWithTimeout(
+      `${FIREBASE_DB_URL}/visits/${encodeURIComponent(key)}.json`,
+      { method: "DELETE" },
+      5000
+    );
+  } catch {
+    // Best-effort delete
+  }
+}
+
+export async function clearAllData(
+  currentRecords: RsvpRecord[],
+  currentVisits: VisitRecord[]
+): Promise<void> {
+  clearAllLocalData();
+  if (FIREBASE_DB_URL) {
+    await Promise.all([
+      ...currentRecords.map((r) => deleteFirebaseRsvp(r.id)),
+      ...currentVisits.map((v) => deleteFirebaseVisit(v.id)),
+    ]);
+  }
+}
 
 function formatNotificationTime(isoString: string): string {
   try {
@@ -192,7 +388,9 @@ function writeLocal<T>(key: string, items: T[]): void {
 }
 
 export function getActiveBackendName(): string {
-  return SHEETS_WEBHOOK_URL ? "Google Sheets (Live)" : "Browser Local Storage";
+  if (FIREBASE_DB_URL) return "Google Firebase (Live)";
+  if (SHEETS_WEBHOOK_URL) return "Google Sheets (Live)";
+  return "Browser Local Storage";
 }
 
 export function isHostUnlocked(): boolean {
@@ -300,6 +498,10 @@ export async function logInviteVisit(guestName?: string): Promise<void> {
   existing.unshift(visit);
   writeLocal(VISIT_STORAGE_KEY, existing.slice(0, 300));
 
+  if (FIREBASE_DB_URL) {
+    void putFirebaseVisit(visit);
+  }
+
   if (SHEETS_WEBHOOK_URL) {
     try {
       await fetch(SHEETS_WEBHOOK_URL, {
@@ -318,6 +520,14 @@ export async function logInviteVisit(guestName?: string): Promise<void> {
 }
 
 export async function listRsvpRecords(): Promise<RsvpRecord[]> {
+  if (FIREBASE_DB_URL) {
+    const cloudRecords = await fetchFirebaseRsvps();
+    if (cloudRecords !== null) {
+      writeLocal(RSVP_STORAGE_KEY, cloudRecords);
+      return cloudRecords;
+    }
+  }
+
   if (SHEETS_WEBHOOK_URL) {
     try {
       const url = new URL(SHEETS_WEBHOOK_URL);
@@ -350,6 +560,14 @@ export async function listRsvpRecords(): Promise<RsvpRecord[]> {
 }
 
 export async function listVisitRecords(): Promise<VisitRecord[]> {
+  if (FIREBASE_DB_URL) {
+    const cloudVisits = await fetchFirebaseVisits();
+    if (cloudVisits !== null) {
+      writeLocal(VISIT_STORAGE_KEY, cloudVisits);
+      return cloudVisits;
+    }
+  }
+
   if (SHEETS_WEBHOOK_URL) {
     try {
       const url = new URL(SHEETS_WEBHOOK_URL);
@@ -413,7 +631,11 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
   const normName = input.name.trim().toLowerCase();
   const normContact = input.contact.trim().toLowerCase();
 
-  const records = readLocal<RsvpRecord>(RSVP_STORAGE_KEY);
+  const localRecords = readLocal<RsvpRecord>(RSVP_STORAGE_KEY);
+  // Also check cloud records for cross-device deduplication when updating an RSVP
+  const cloudRecords = FIREBASE_DB_URL ? await fetchFirebaseRsvps() : null;
+  const records = cloudRecords ?? localRecords;
+
   const existingIdx = records.findIndex((item) => {
     const itemContact = (item.contact || "").trim().toLowerCase();
     const itemName = (item.name || "").trim().toLowerCase();
@@ -426,25 +648,31 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
 
   if (existingIdx >= 0) {
     const existing = records[existingIdx];
-    finalRecord = {
+    finalRecord = normalizeRsvpRecord({
       ...existing,
       ...input,
-      id: existing.id,
+      id: sanitizeFirebaseKey(existing.id),
       createdAt: existing.createdAt,
       updatedAt: now,
-    };
+    });
     records[existingIdx] = finalRecord;
     updated = true;
   } else {
-    finalRecord = {
+    finalRecord = normalizeRsvpRecord({
       ...input,
-      id: generateId("rsvp"),
+      id: sanitizeFirebaseKey(generateId("rsvp")),
       createdAt: now,
       updatedAt: now,
-    };
+    });
     records.push(finalRecord);
   }
   writeLocal(RSVP_STORAGE_KEY, records);
+
+  // Primary cloud persistence: Google Firebase Realtime Database (with automatic retry)
+  let firebaseSaved = false;
+  if (FIREBASE_DB_URL) {
+    firebaseSaved = await putFirebaseRsvp(finalRecord);
+  }
 
   let sheetsSaved = false;
   if (SHEETS_WEBHOOK_URL) {
@@ -468,9 +696,12 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
         if (!data.error) {
           sheetsSaved = true;
           if (data.record) {
-            finalRecord = data.record;
-            // Sync any server-assigned ID/timestamps back to local cache
-            const idx = records.findIndex((r) => r.id === finalRecord.id || r.name.trim().toLowerCase() === normName);
+            finalRecord = normalizeRsvpRecord(data.record);
+            const idx = records.findIndex(
+              (r) =>
+                r.id === finalRecord.id ||
+                r.name.trim().toLowerCase() === normName
+            );
             if (idx >= 0) {
               records[idx] = finalRecord;
               writeLocal(RSVP_STORAGE_KEY, records);
@@ -480,11 +711,21 @@ export async function submitRsvp(rawPayload: unknown): Promise<{
         }
       }
     } catch {
-      // Keep local record
+      // Keep local/Firebase record
     }
   }
 
-  // Send direct email notification when Google Sheets Apps Script isn't handling it
+  // If Firebase is configured and BOTH attempts failed (e.g. guest has no internet),
+  // surface a clear retry prompt instead of silently dropping the RSVP.
+  if (FIREBASE_DB_URL && !firebaseSaved && !sheetsSaved) {
+    return {
+      ok: false,
+      error:
+        "Could not save your RSVP to our server — please check your internet connection and tap submit again.",
+    };
+  }
+
+  // Send direct email notification independently (never blocks or cancels saved RSVP)
   if (!sheetsSaved && NOTIFY_EMAIL) {
     void sendRsvpEmailNotification(finalRecord, updated);
   }
@@ -496,6 +737,11 @@ export async function removeRsvpRecord(id: string): Promise<boolean> {
   const records = readLocal<RsvpRecord>(RSVP_STORAGE_KEY);
   const next = records.filter((r) => r.id !== id);
   writeLocal(RSVP_STORAGE_KEY, next);
+
+  let cloudDeleted = false;
+  if (FIREBASE_DB_URL) {
+    cloudDeleted = await deleteFirebaseRsvp(id);
+  }
 
   if (SHEETS_WEBHOOK_URL) {
     try {
@@ -513,7 +759,7 @@ export async function removeRsvpRecord(id: string): Promise<boolean> {
     }
   }
 
-  return next.length !== records.length;
+  return cloudDeleted || next.length !== records.length;
 }
 
 export function computeRsvpStats(

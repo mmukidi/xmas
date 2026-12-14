@@ -51,6 +51,7 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.paths.outputs.base_path }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.paths.outputs.site_url }}
+          NEXT_PUBLIC_FIREBASE_DB_URL: ${{ vars.NEXT_PUBLIC_FIREBASE_DB_URL }}
           NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL: ${{ vars.NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL }}
           NEXT_PUBLIC_GOOGLE_SHEETS_SECRET: ${{ vars.NEXT_PUBLIC_GOOGLE_SHEETS_SECRET }}
           NEXT_PUBLIC_HOST_PIN: ${{ vars.NEXT_PUBLIC_HOST_PIN }}
